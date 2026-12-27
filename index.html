@@ -14,17 +14,23 @@
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=5">
 <style>
-.wrap{max-width:960px;margin:0 auto;padding:20px 16px 90px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-header h1{font-size:clamp(25px,6vw,34px)}
-nav{display:flex;gap:2px;overflow-x:auto;margin-bottom:18px;border-bottom:1px solid var(--line)}
-nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;flex:none}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px 90px}
+/* Encabezado, pestañas y buscador: siempre a la vista */
+.tope{position:sticky;top:0;z-index:20;background:var(--bg);margin:0 -16px 16px;padding:calc(8px + env(safe-area-inset-top)) 16px 0;border-bottom:1px solid var(--line)}
+header{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:11px;padding-bottom:8px}
+header img{width:40px;height:40px;border-radius:10px;display:block}header h1{font-size:23px}#quien{font-size:13px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#salir{min-height:40px}
+nav{display:flex;gap:2px;overflow-x:auto}
+nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;padding:4px 12px;min-height:44px;font-size:16px;flex:none}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--dawn)}
-.refl{background:var(--deep);border-radius:20px;overflow:hidden;margin-bottom:22px;display:grid;grid-template-columns:260px minmax(0,1fr)}
-.refl>.port{width:100%;height:100%;min-height:150px;object-fit:cover;display:block;background:var(--sea)}
-.cuerpo{padding:20px}
-.cuerpo h2{font-size:25px}.cita{color:var(--dawn);font-weight:700;font-size:15px;margin:4px 0 8px}
-.grupos{grid-column:1/-1;border-top:1px solid var(--line);padding:4px 20px 18px}
+/* Atajo para presentar sin desplegar, cuando la reflexión tiene un solo grupo */
+.fila-r{display:flex;align-items:center}.fila-r>.cab{flex:1}.ya{flex:none;margin-right:14px}.abierta .ya{display:none}
+/* Cada reflexión es una fila; al tocarla se despliega con sus grupos */
+.refl{background:var(--deep);border-radius:16px;overflow:clip;margin-bottom:10px}.cuerpo{padding:4px 20px 18px}
+.cab{display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:13px;align-items:center;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-radius:16px;padding:10px 14px 10px 10px;font-weight:400}
+.cab img{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block}.cab b{display:block;font:600 18px/1.25 Lora,Georgia,serif;overflow-wrap:break-word}.cab small{display:block;font-size:14px;line-height:1.35;color:var(--soft);margin-top:3px}.cab small.si{color:#8fe0b1;font-weight:700}.cab>svg{width:20px;height:20px;color:var(--soft);transition:transform .2s}.abierta .cab>svg{transform:rotate(180deg)}
+.refl:not(.abierta) .cuerpo,.refl:not(.abierta) .grupos{display:none}
+@media(hover:hover){.cab:hover,.persona>button:hover{background:#ffffff0d}}.cab:focus-visible,.persona>button:focus-visible{outline-offset:-3px}
+.grupos{border-top:1px solid var(--line);padding:4px 20px 18px}
 .grupo{padding:16px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center}
 .grupo:last-of-type{border-bottom:0}
 .grupo h3{font:700 18px/1.3 "Nunito Sans",sans-serif;overflow-wrap:anywhere}
@@ -34,7 +40,7 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--dawn)}
 .persona strong{display:block;overflow-wrap:anywhere}.persona>button small{display:block;font-size:14px;color:var(--soft);margin-top:2px}.persona>button svg{width:20px;height:20px;color:var(--soft);transition:transform .2s}.persona>button[aria-expanded=true] svg{transform:rotate(180deg)}
 .asig{padding:0 18px 18px}.asig ul{list-style:none;margin:0 0 14px;padding:0}.asig li{padding:10px 0;border-top:1px solid #ffffff1f;overflow-wrap:anywhere}.asig li span{display:block;font-size:14px;color:var(--soft)}
 .vacio{background:var(--deep);border-radius:16px;padding:24px;color:var(--soft)}
-.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.barra>p{flex:1 1 300px}.pie-r{padding-top:14px}
 .puerta{max-width:460px;margin:8vh auto 0;text-align:center}.puerta img{width:100%;border-radius:20px;aspect-ratio:9/5;object-fit:cover;margin-bottom:22px}.puerta p{margin:10px 0 20px;white-space:pre-line}.puerta button{width:100%}
 dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
 dialog::backdrop{background:#030a14cc}
@@ -43,26 +49,24 @@ dialog label.campo{display:block;font-weight:700;margin:14px 0 6px}
 dialog .pie{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}dialog .pie button{flex:1}
 fieldset{border:1px solid #ffffff30;border-radius:14px;margin:14px 0 0;padding:8px 14px 12px}legend{font-weight:700;padding:0 6px}
 .ck{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
-nav svg,.cab,.movil{display:none}
-#busca{margin-bottom:16px}#busca[hidden]{display:none}.halla mark{background:var(--dawn);color:#1b1208;border-radius:4px;padding:0 2px}.vacio p+button{margin-top:12px}
+nav svg,.movil{display:none}
+#busca{margin:8px 0 10px;min-height:44px}#busca[hidden]{display:none}.halla mark{background:var(--dawn);color:#1b1208;border-radius:4px;padding:0 2px}.vacio p+button{margin-top:12px}
 .enlace{background:none;border:0;padding:4px 0;min-height:32px;color:var(--dawn);font-weight:700;font-size:15px;text-align:left;display:block;overflow-wrap:anywhere;white-space:normal}.enlace span{color:var(--soft);font-weight:400}
 .sec{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:20px 0 4px}.sec h3{font-size:19px}.fr{border-bottom:1px solid var(--line);padding:4px 0}.fr[hidden]{display:none}.fr .sub{padding:0 0 8px 34px}.fr .sub .ck{min-height:40px}.fijo{position:sticky;bottom:-22px;background:var(--deep);padding:12px 0;margin-bottom:-22px}.ck input{flex:none}.ck span{overflow-wrap:anywhere;min-width:0}.err{color:#ffb4a8;font-weight:700;margin-top:12px}.err:empty{display:none}
 .menu-h{display:grid;gap:4px;margin:12px -8px 0}.menu-h button,.menu-h a{background:none;color:var(--ink);border:0;justify-content:flex-start;text-align:left;font-weight:600;min-height:54px;padding:8px 14px;border-radius:12px}.menu-h .rojo{color:#ffb4a8}.menu-h button:active,.menu-h a:active{background:#ffffff14}
 /* Celular: lista compacta, un grupo por fila y menú abajo */
 @media(max-width:700px){
-.wrap{padding:14px 14px calc(96px + env(safe-area-inset-bottom))}
-header{flex-wrap:nowrap;margin-bottom:14px}header h1{font-size:25px}header>div{overflow:hidden}#quien{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#salir{flex:none}
+.wrap{padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+.tope{margin:0 -14px 12px;padding:calc(6px + env(safe-area-inset-top)) 14px 0}header{padding-bottom:6px}header h1{font-size:20px}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;margin:0;border:0;border-top:1px solid var(--line);background:var(--deep);padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:0;overflow:visible}
 nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;padding:7px 2px 6px;min-height:56px;border:0;border-radius:12px}nav button[hidden]{display:none}nav svg{display:block;width:23px;height:23px;pointer-events:none}nav button[aria-selected=true]{color:var(--dawn)}
 #aviso{bottom:calc(84px + env(safe-area-inset-bottom))}
 .barra{gap:8px;margin-bottom:12px}.barra{flex-wrap:wrap}.barra>.nom{flex-basis:100%}.barra>p{display:none}.barra>*{flex:1 1 auto}
-#busca{margin-bottom:12px}.cuerpo .halla{display:none}
-.refl{display:block;border-radius:16px;margin-bottom:10px}.refl>.port,.cuerpo h2,.cuerpo .cita,.cuerpo .fila,.extra{display:none}
-.cab{display:grid;grid-template-columns:64px minmax(0,1fr) 20px;gap:13px;align-items:center;width:100%;text-align:left;background:none;color:var(--ink);border:0;border-radius:16px;padding:10px 14px 10px 10px;font-weight:400}
-.cab img{width:64px;height:64px;border-radius:12px;object-fit:cover;display:block}.cab b{display:block;font:600 18px/1.25 Lora,Georgia,serif;overflow-wrap:break-word}.cab small{display:block;font-size:14px;line-height:1.35;color:var(--soft);margin-top:3px}.cab small.si{color:#8fe0b1;font-weight:700}.cab>svg{width:20px;height:20px;color:var(--soft);transition:transform .2s}.abierta .cab>svg{transform:rotate(180deg)}
-.refl:not(.abierta) .cuerpo,.refl:not(.abierta) .grupos{display:none}
+#busca{margin:2px 0 8px}#rol{display:none}
+.cuerpo .fila,.extra{display:none}
 .cuerpo{padding:2px 14px 14px;font-size:16px;color:var(--soft)}.grupos{padding:0 14px 14px}
 .grupo{grid-template-columns:1fr;gap:10px;padding:14px 0}.grupo .fila{flex-wrap:nowrap}.grupo .fila>*{flex:1 1 auto;padding:6px 10px}.movil{display:inline-flex}.grupo .fila>.mas{flex:0 0 52px;font-size:22px;line-height:1;padding:0 0 6px}
+.fila-r{flex-wrap:wrap}.fila-r>.cab{flex:1 0 100%}.fila-r>.ya{flex:1;margin:0 14px 14px}
 .pie-r{display:flex;gap:8px;padding-top:4px}.pie-r>*{flex:1}
 
 dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
@@ -80,9 +84,9 @@ dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px
     <button id="entrar" hidden>Entrar con Google</button>
   </section>
   <main id="app" hidden>
-    <header><div><h1 id="titulo"></h1><p class="small" id="quien"></p></div><button class="ghost chico" id="salir">Salir</button></header>
+    <div class="tope"><header><img src="iconos/icono-192.png" alt="" width="40" height="40"><div><h1 id="titulo"></h1><p class="small" id="quien"></p></div><button class="ghost chico" id="salir">Salir</button></header>
     <nav id="tabs" role="tablist" hidden><button role="tab" data-v="refl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 4.8v13.4c3.5-.3 6.500.2 8.5 1.8 2-1.600 5-2.100 8.500-1.800V4.800C17 4.500 14 5 12 6.500zM12 6.500V20"/></svg>Reflexiones</button><button role="tab" data-v="creencias"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>28 creencias</button><button role="tab" data-v="pres"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c.4-3.800 3-6 6.500-6s6.100 2.200 6.500 6M16 4.800a3.500 3.500 0 010 6.400M18 14.500c2 .8 3.200 2.600 3.500 5.500"/></svg>Presentadores</button><button role="tab" data-v="sitio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.600"/><path d="M4 18l5.500-5 3.500 3 3-2.500 4 3.500"/></svg>Apariencia</button></nav>
-    <input type="search" id="busca" placeholder="Buscar por título, tema o palabra" aria-label="Buscar reflexión" autocomplete="off" hidden>
+    <input type="search" id="busca" placeholder="Buscar por título, tema o palabra" aria-label="Buscar reflexión" autocomplete="off" hidden></div>
     <div id="vista"></div>
   </main>
 </div>
@@ -112,11 +116,11 @@ db.ref("sitio").on("value",s=>{sitio=s.val()||{};verSitio();try{localStorage.set
 const guiones=Promise.all(FIJAS.map(r=>N.cargar(r.id+"/guion.js").catch(()=>{})));
 
 $("entrar").onclick=()=>N.entrar(t=>$("msg").textContent=t);
-$("salir").onclick=()=>{try{sessionStorage.removeItem("vista")}catch(e){}N.auth.signOut()};
+$("salir").onclick=()=>{try{localStorage.removeItem("vista")}catch(e){}N.auth.signOut()};
 // En el celular se abre una reflexión a la vez; se recuerda al volver de presentar
-let abierta=null,meta=null,tMeta=0,tScroll=0;
+let abierta=null,listo=false,meta=null,tMeta=0,tScroll=0;
 // Recuerda pestaña, reflexión abierta, búsqueda y altura: al actualizar o volver, la página queda donde estaba
-const guardaVista=()=>{if(!$("app").hidden&&meta===null)try{sessionStorage.setItem("vista",JSON.stringify([tab,abierta,Math.round(scrollY),$("busca").value]))}catch(e){}};
+const guardaVista=()=>{if(!$("app").hidden&&listo&&meta===null)try{localStorage.setItem("vista",JSON.stringify([tab,abierta,Math.round(scrollY),$("busca").value,yo,Date.now()]))}catch(e){}};
 const soltar=()=>{if(meta!==null){meta=null;clearTimeout(tMeta)}};
 const reponer=()=>{if(meta!==null)scrollTo(0,Math.min(meta,document.documentElement.scrollHeight-innerHeight))};
 history.scrollRestoration="manual";new MutationObserver(reponer).observe($("vista"),{childList:true});
@@ -135,15 +139,15 @@ function filtrar(){const A=[...document.querySelectorAll("#vista .refl")],Q=pala
   A.forEach(a=>{const h=usa?hallar(N.refl(a.dataset.id),Q):"",si=h!==null;a.hidden=!si;n+=si;a.querySelectorAll(".halla").forEach(e=>{e.innerHTML=h||"";e.hidden=!h||(e.tagName==="P"&&Q.every(q=>sinTilde(N.refl(a.dataset.id).descripcion).includes(q)))})});
   let v=$("nada");if(v)v.remove();if(!usa)return;const otra=tab==="refl"?"creencias":"refl",m=R.filter(r=>seccionDe(r)===otra&&(admin||mio[r.id])&&hallar(r,Q)!==null).length;
   if(!n||m){v=document.createElement("div");v.id="nada";v.className="vacio";v.innerHTML=(n?"":"<p>No hay reflexiones con esas palabras en esta pestaña.</p>")+(m?`<button class="ghost chico" data-a="otra">Ver ${m} en ${window.SECCIONES[otra]}</button>`:"");$("vista").appendChild(v)}}
-$("busca").oninput=()=>{filtrar();guardaVista()};
+$("busca").oninput=()=>{filtrar();scrollTo(0,0);guardaVista()};
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 
 N.auth.onAuthStateChanged(async u=>{
-  quita.forEach(f=>f());quita=[];vivos={};infos={};accesos={};mio={};creadas={};juntar();if(dlg.open)dlg.close();
+  listo=false;quita.forEach(f=>f());quita=[];vivos={};infos={};accesos={};mio={};creadas={};juntar();if(dlg.open)dlg.close();
   $("app").hidden=!u;$("puerta").hidden=!!u;$("entrar").hidden=!!u;
   if(!u){$("msg").textContent="Entre con su cuenta de Google para ver las reflexiones que tiene asignadas.";return}
-  yo=(u.email||"").toLowerCase();admin=yo===N.DUENO;tab="refl";abierta=null;$("busca").value="";try{const v=JSON.parse(sessionStorage.getItem("vista")||"null");if(v){if(["refl","creencias",...(admin?["pres","sitio"]:[])].includes(v[0]))tab=v[0];abierta=v[1];$("busca").value=v[3]||"";if(v[2]>0){meta=v[2];clearTimeout(tMeta);tMeta=setTimeout(()=>{meta=null},6000)}}}catch(e){}
-  $("titulo").textContent=admin?"Panel central":"Sus reflexiones";$("quien").textContent=yo+(admin?" · administrador":"");$("tabs").hidden=!admin;
+  yo=(u.email||"").toLowerCase();admin=yo===N.DUENO;tab="refl";abierta=null;$("busca").value="";try{const v=JSON.parse(localStorage.getItem("vista")||"null");if(v&&v[4]===yo&&Date.now()-v[5]<432e5){if(["refl","creencias",...(admin?["pres","sitio"]:[])].includes(v[0]))tab=v[0];abierta=v[1];$("busca").value=v[3]||"";if(v[2]>0){meta=v[2];clearTimeout(tMeta);tMeta=setTimeout(()=>{meta=null},6000)}}}catch(e){}
+  $("titulo").textContent=admin?"Reflexiones Bíblicas":"Sus reflexiones";$("quien").innerHTML=esc(yo)+(admin?'<span id="rol"> · administrador</span>':"");$("tabs").hidden=!admin;
   $("vista").innerHTML='<p class="small">Cargando…</p>';
   await guiones;
   if(admin){
@@ -155,11 +159,13 @@ N.auth.onAuthStateChanged(async u=>{
     oir("accesos/"+N.clave(yo),v=>{
       sub.forEach(f=>f());sub=[];infos={};mio=(v&&v.refl)||{};
       creadas={};juntar();
+      // Las pestañas dependen de todas sus reflexiones: se espera a tenerlas antes de mostrar una
+      const faltan=new Set(Object.keys(mio).filter(id=>!FIJAS.some(r=>r.id===id))),ver=id=>{faltan.delete(id);if(!faltan.size)pintar()};
       Object.entries(mio).forEach(([id,a])=>{
-        if(!FIJAS.some(r=>r.id===id))sub.push(oir("creadas/"+id,x=>{if(x)creadas[id]=x;else delete creadas[id];juntar();pintar()}));
-        if(a.todas===true)sub.push(oir(N.info(id),x=>{infos[id]=x||{};pintar()}));
-        else Object.keys(a.salas||{}).forEach(s=>sub.push(oir(N.info(id)+"/"+s,x=>{infos[id]=infos[id]||{};if(x)infos[id][s]=x;else delete infos[id][s];pintar()})));
-      });pintar();
+        if(!FIJAS.some(r=>r.id===id))sub.push(oir("creadas/"+id,x=>{if(x)creadas[id]=x;else delete creadas[id];juntar();ver(id)},e=>{ver(id);falla(e)}));
+        if(a.todas===true)sub.push(oir(N.info(id),x=>{infos[id]=x||{};ver()}));
+        else Object.keys(a.salas||{}).forEach(s=>sub.push(oir(N.info(id)+"/"+s,x=>{infos[id]=infos[id]||{};if(x)infos[id][s]=x;else delete infos[id][s];ver()})));
+      });ver();
     });
   }
 });
@@ -173,12 +179,12 @@ function seguir(r,s){ // estado en vivo de cada grupo
   oir(N.con(r,s),x=>{v.n=x?Object.keys(x).length:0;vivo(k)});
 }
 function resumen(id){const el=document.querySelector(`[data-res="${id}"]`);if(!el)return;const G=lista(id),n=G.reduce((t,[s])=>t+((vivos[id+"/"+s]||{}).n||0),0);
-  el.classList.toggle("si",n>0);el.textContent=(G.length?`${G.length} ${G.length===1?"grupo":"grupos"}`:"Sin grupos")+(n?` · ${n} ${n===1?"conectado":"conectados"}`:"")}
+  el.classList.toggle("si",n>0);el.textContent=(G.length?G.length===1?G[0][1].nombre:`${G.length} grupos`:"Sin grupos")+(n?` · ${n} ${n===1?"conectado":"conectados"}`:"")}
 function vivo(k){resumen(k.split("/")[0]);const el=document.querySelector(`[data-vivo="${k}"]`),v=vivos[k];if(!el||!v)return;
   const P=pasos(k.split("/")[0]),activo=v.n>0||v.paso>0;el.classList.toggle("si",v.n>0);
   el.textContent=!activo?"Sin participantes conectados":`${v.n} ${v.n===1?"conectado":"conectados"} · paso ${v.paso+1} de ${P.length}: ${(P[v.paso]||{}).t||""}`}
 
-function pintar(){
+function pintar(){listo=true;
   // Un presentador ve las pestañas solo si tiene reflexiones en las dos
   const mias=admin?R:R.filter(r=>mio[r.id]),hay=k=>mias.some(r=>seccionDe(r)===k);
   if(!admin&&!hay(tab))tab=hay("creencias")?"creencias":"refl";
@@ -188,8 +194,8 @@ function pintar(){
   if(admin&&tab==="pres")return pintarPersonas();
   if(admin&&tab==="sitio")return pintarSitio();
   const L=mias.filter(r=>seccionDe(r)===tab);if(tab==="creencias")L.sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),"es",{numeric:true}));
-  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a><button class="ghost chico" data-a="cargar">Cargar varias</button>${tab==="creencias"&&L.some(r=>r.creada&&pendiente(r))?`<button class="ghost chico nom" data-a="nombres">Poner nombres e imágenes</button>`:""}${L.some(sinSimbolos)?`<button class="ghost chico nom" data-a="simbolos">Agregar símbolos</button>`:""}${L.some(conSobra)?`<button class="ghost chico nom" data-a="sobran">Revisar símbolos</button>`:""}${L.some(finalDe)?`<button class="ghost chico nom" data-a="final">Poner el final nuevo</button>`:""}</div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);if(!admin&&L.length<3&&abierta===null)abierta=r.id;return `<article class="refl${abierta===r.id?" abierta":""}" data-id="${r.id}"><button class="cab" data-a="abrir" data-r="${r.id}" aria-expanded="${abierta===r.id}"><img src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><span><b>${esc(r.titulo)}</b><small>${esc(r.cita)}${r.minutos?` · ${r.minutos} min`:""}</small><small data-res="${r.id}"></small><small class="halla" hidden></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
-    <img class="port" src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><div class="cuerpo"><h2>${esc(r.titulo)}</h2><p class="cita">${esc(r.cita)}${r.minutos?` · ${r.minutos} minutos aprox.`:""}</p><p>${esc(r.descripcion)}</p><p class="small halla" hidden></p>${admin&&r.creada?`<div class="fila" style="margin-top:14px"><a class="boton ghost chico" href="crear.html?id=${r.id}">Editar reflexión</a><button class="ghost chico" data-a="duplicar" data-r="${r.id}">Duplicar</button><button class="rojo chico" data-a="borrar" data-r="${r.id}">Eliminar</button></div>`:""}</div>
+  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a><button class="ghost chico" data-a="cargar">Cargar varias</button>${tab==="creencias"&&L.some(r=>r.creada&&pendiente(r))?`<button class="ghost chico nom" data-a="nombres">Poner nombres e imágenes</button>`:""}${L.some(sinSimbolos)?`<button class="ghost chico nom" data-a="simbolos">Agregar símbolos</button>`:""}${L.some(conSobra)?`<button class="ghost chico nom" data-a="sobran">Revisar símbolos</button>`:""}${L.some(finalDe)?`<button class="ghost chico nom" data-a="final">Poner el final nuevo</button>`:""}</div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);if(!admin&&L.length<3&&abierta===null)abierta=r.id;return `<article class="refl${abierta===r.id?" abierta":""}" data-id="${r.id}"><div class="fila-r"><button class="cab" data-a="abrir" data-r="${r.id}" aria-expanded="${abierta===r.id}"><img src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><span><b>${esc(r.titulo)}</b><small>${esc(r.cita)}${r.minutos?` · ${r.minutos} min`:""}</small><small data-res="${r.id}"></small><small class="halla" hidden></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>${G.length===1?`<a class="boton chico ya${admin?" extra":""}" href="${esc(N.urlA(r.id,G[0][0]))}" aria-label="Presentar ${esc(r.titulo)}, ${esc(G[0][1].nombre)}">Presentar</a>`:""}</div>
+    <div class="cuerpo"><p>${esc(r.descripcion)}</p>${admin&&r.creada?`<div class="fila" style="margin-top:14px"><a class="boton ghost chico" href="crear.html?id=${r.id}">Editar reflexión</a><button class="ghost chico" data-a="duplicar" data-r="${r.id}">Duplicar</button><button class="rojo chico" data-a="borrar" data-r="${r.id}">Eliminar</button></div>`:""}</div>
     <div class="grupos">${G.map(([s,g])=>{const k=`data-r="${r.id}" data-s="${s}"`,q=admin?guias(r.id,s):[];return `<div class="grupo"><div><h3>${esc(g.nombre)}</h3><p class="vivo" data-vivo="${r.id}/${s}"></p>${admin?`<button class="enlace" data-a="asignar" ${k}>${q.length?`<span>Guía: ${esc(q.join(", "))}</span>&nbsp;· Cambiar`:"Asignar presentador"}</button>`:""}</div>
       <div class="fila"><a class="boton chico" href="${esc(N.urlA(r.id,s))}">Presentar</a><button class="ghost chico" data-a="enviar" ${k}>Enviar link</button><button class="ghost chico${admin?" extra":""}" data-a="qr" ${k}>QR</button>${admin?`<button class="ghost chico extra" data-a="reiniciar" ${k}>Reiniciar</button><button class="ghost chico extra" data-a="editar" ${k}>Editar</button><button class="ghost chico movil mas" data-a="mas" ${k} aria-label="Más opciones de ${esc(g.nombre)}">…</button>`:""}</div></div>`}).join("")||`<p class="small" style="padding:16px 0">${admin?"Todavía no hay grupos. Cree el primero para poder presentar.":"Todavía no tiene un grupo en esta reflexión."}</p>`}
     ${admin?`<div class="pie-r"><button class="ghost chico" data-a="crear" data-r="${r.id}">+ Crear grupo</button>${G.length>1?` <button class="ghost chico extra" data-a="reiniciar" data-r="${r.id}">Reiniciar todos los grupos</button>`:""}${r.creada||G.length>1?`<button class="ghost chico movil" data-a="mas" data-r="${r.id}">Más opciones</button>`:""}</div>`:""}</div></article>`}).join("")
@@ -198,7 +204,7 @@ function pintar(){
 }
 $("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(b&&b.dataset.a==="ver-persona"){const k=b.dataset.k,si=!personas.has(k);si?personas.add(k):personas.delete(k);b.setAttribute("aria-expanded",si);b.nextElementSibling.hidden=!si}else if(b)accion(b.dataset)};
 function desplegar(r){abierta=abierta===r?"":r;guardaVista();document.querySelectorAll("#vista .refl").forEach(x=>{const si=x.dataset.id===abierta;x.classList.toggle("abierta",si);x.querySelector(".cab").setAttribute("aria-expanded",si)});
-  const c=abierta&&document.querySelector(".refl.abierta .cab");if(c){const y=c.getBoundingClientRect().top;if(y<0||y>innerHeight*.5)scrollTo({top:y+scrollY-12,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}
+  const c=abierta&&document.querySelector(".refl.abierta .cab");if(c){const y=c.getBoundingClientRect().top,h=document.querySelector(".tope").offsetHeight;if(y<h||y>innerHeight*.5)scrollTo({top:y+scrollY-h-10,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}
 // Menú del celular con las opciones menos usadas
 function mas(ref,s,g){const k=`data-r="${ref.id}"${s?` data-s="${s}"`:""}`;
   abrir(`<h2>${esc(s?g.nombre:ref.titulo)}</h2>${s?`<p class="small">${esc(ref.titulo)}</p>`:""}<div class="menu-h">${s?`<button data-a="qr" ${k}>Mostrar QR</button><button data-a="reiniciar" ${k}>Reiniciar grupo</button><button data-a="editar" ${k}>Editar o eliminar grupo</button>`:`${ref.creada?`<a class="boton" href="crear.html?id=${ref.id}">Editar reflexión</a><button data-a="duplicar" ${k}>Duplicar reflexión</button>`:""}${lista(ref.id).length>1?`<button data-a="reiniciar" ${k}>Reiniciar todos los grupos</button>`:""}${ref.creada?`<button class="rojo" data-a="borrar" ${k}>Eliminar reflexión</button>`:""}`}</div><button class="ghost" data-x style="width:100%;margin-top:12px">Cerrar</button>`,"hoja");
