@@ -56,7 +56,7 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
 <script src="bloques.js?v=6"></script>
-<script src="nucleo.js?v=3"></script>
+<script src="nucleo.js?v=5"></script>
 <script>
 {
 const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
@@ -91,9 +91,9 @@ function datos(){
   <label class="c" for="d5">Colores</label><select id="d5" data-c="tema">${Object.entries(window.TEMAS).map(([k,n])=>`<option value="${k}" ${R.tema===k?"selected":""}>${n}</option>`).join("")}</select>
   <p style="font-weight:700;margin:16px 0 8px">Imagen de portada</p><div id="port"></div>
   <label class="c" for="d6">Guía para el presentador en la portada (opcional)</label><textarea id="d6" data-nota="inicio" placeholder="Ej.: Dé la bienvenida y espere que todos entren.">${esc(notas.inicio)}</textarea>`;
-  N.selector($("port"),R.portada,v=>{R.portada=v;irA(0);cambio()});
+  N.selector($("port"),R.portada,v=>{R.portada=v;irA(0);cambio()},seccionDe(R)==="creencias"?N.PORTADAS:N.FONDOS);
 }
-$("datos").oninput=e=>{const t=e.target;if(t.dataset.nota){notas.inicio=t.value;return cambio()}const c=t.dataset.c;if(!c)return;R[c]=c==="minutos"?(parseInt(t.value)||null):t.value;if(c==="seccion"){datos();$("d7").focus()}if(sel)irA(0);cambio()};
+$("datos").oninput=e=>{const t=e.target;if(t.dataset.nota){notas.inicio=t.value;return cambio()}const c=t.dataset.c;if(!c)return;R[c]=c==="minutos"?(parseInt(t.value)||null):t.value;if(c==="titulo"&&t.tagName==="SELECT"){const i=creenciaDe(R.titulo,true);if(i>=0&&!/^data:/.test(R.portada||"")){R.portada="fondo:"+N.PORTADAS[i];datos();$("d1").focus()}}if(c==="seccion"){datos();$("d7").focus()}if(sel)irA(0);cambio()};
 function irA(n){sel=n;abierto=false;pasos();previa()}
 const falta=p=>((B[p.tipo]||{campos:[]}).campos).filter(c=>c[4]&&!(Array.isArray(p[c[0]])?p[c[0]].filter(x=>typeof x==="string"?x:x.a&&x.b).length:String(p[c[0]]||"").trim())).map(c=>c[1].split(/[,(]/)[0].trim().toLowerCase()).concat(p.tipo==="completar"&&p.texto&&!/\[[^\]]+\]/.test(p.texto)?["poner alguna palabra entre [corchetes]"]:[]);
 const resumen=p=>`${esc(nombrePaso(p))}<small>${esc(B[p.tipo].n)}</small>${falta(p).length?`<span class="falta">Falta: ${esc(falta(p).join(", "))}</span>`:""}`;
@@ -167,7 +167,7 @@ function leerRespuesta(t){
       else if(t==="pares")p[c]=(Array.isArray(q[c])?q[c]:[]).map(x=>({a:tx(x&&x.a,80),b:tx(x&&x.b,500)})).filter(x=>x.a||x.b).slice(0,12);
       else p[c]=tx(q[c],t==="linea"?160:2500)});
     if(tx(q.guia,3000))n[p.k]=tx(q.guia,3000);pasos.push(p)});
-  return pasos.length?{pasos,n,omitidos,titulo:tx(j.titulo,80),cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:null,portada:/^fondo:/.test(j.portada||"")&&N.FONDOS.includes(j.portada.slice(6))?j.portada:null,seccion:Object.hasOwn(window.SECCIONES,j.seccion)?j.seccion:null,inicio:tx(j.guia_inicio,3000)}:null}
+  return pasos.length?{pasos,n,omitidos,titulo:tx(j.titulo,80),cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:null,portada:/^fondo:/.test(j.portada||"")&&N.fondoValido(j.portada.slice(6))?j.portada:null,seccion:Object.hasOwn(window.SECCIONES,j.seccion)?j.seccion:null,inicio:tx(j.guia_inicio,3000)}:null}
 $("ideas").onclick=()=>{const hay=R.pasos.length>0;
   dlg.innerHTML=`<h2>Pedir ideas a Claude</h2><h3>1. Cuente qué necesita</h3>
   <label class="c" for="ia1">Tema o pasaje</label><input type="text" id="ia1" data-ia="tema" maxlength="200" placeholder="Ej.: El hijo pródigo, el perdón" value="${esc(ia.tema)}">
@@ -186,7 +186,7 @@ $("ideas").onclick=()=>{const hay=R.pasos.length>0;
   dlg.querySelectorAll("[data-arma]").forEach(b=>b.onclick=()=>{const x=leerRespuesta(ia.pega);
     if(!x){$("iaE").textContent=ia.pega.trim()?"No encontré la reflexión en ese texto. Copie la respuesta completa, incluido el recuadro con el código. Si Claude no lo puso, pídale: «Entrégueme el JSON completo».":"Pegue primero la respuesta de Claude.";return}
     if(b.dataset.arma==="todo"){if(hay&&!b.dataset.c1){b.dataset.c1=1;b.textContent="¿Seguro? Toque otra vez";return}
-      R.pasos=x.pasos;notas=x.n;if(x.inicio)notas.inicio=x.inicio;["titulo","cita","descripcion","minutos","tema","portada","seccion"].forEach(c=>{if(x[c]&&!(c==="titulo"&&window.CREENCIAS.some(q=>q[0]===R.titulo)&&seccionDe(R)==="creencias"))R[c]=x[c]});if(seccionDe(R)==="creencias"){const i=creenciaDe(R.titulo,true);if(i>=0)R.titulo=window.CREENCIAS[i][0]}datos()}
+      R.pasos=x.pasos;notas=x.n;if(x.inicio)notas.inicio=x.inicio;["titulo","cita","descripcion","minutos","tema","portada","seccion"].forEach(c=>{if(x[c]&&!(c==="titulo"&&window.CREENCIAS.some(q=>q[0]===R.titulo)&&seccionDe(R)==="creencias"))R[c]=x[c]});if(seccionDe(R)==="creencias"){const i=creenciaDe(R.titulo,true);if(i>=0){R.titulo=window.CREENCIAS[i][0];if(!/^data:/.test(R.portada||""))R.portada="fondo:"+N.PORTADAS[i]}}datos()}
     else{R.pasos=R.pasos.concat(x.pasos).slice(0,30);Object.assign(notas,x.n)}
     ia.pega="";dlg.close();sel=0;abierto=false;pasos();cambio();scrollTo(0,0);
     N.aviso(`Listo: ${x.pasos.length} pasos${x.omitidos?` (${x.omitidos} no se pudieron usar)`:""}. Revise los versículos con su Biblia y toque Guardar.`)});
