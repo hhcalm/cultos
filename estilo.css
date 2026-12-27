@@ -13,7 +13,7 @@ button.osc{background:transparent;color:#2a1606;border-color:#2a160650}
 button.rojo{background:transparent;color:#ffb4a8;border-color:#ffb4a870}
 button:disabled{opacity:.35;cursor:default}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-input[type=text],input[type=email]{width:100%;font:16px "Nunito Sans",sans-serif;padding:10px 14px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:48px}
+input[type=text],input[type=email],input[type=search]{-webkit-appearance:none;appearance:none;width:100%;font:16px "Nunito Sans",sans-serif;padding:10px 14px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:48px}
 input[type=checkbox]{width:20px;height:20px;accent-color:var(--dawn);flex:none;margin:0}
 .fila{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.centro{justify-content:center}
 .pill{flex:none;background:var(--deep);border-radius:99px;padding:6px 12px;font-weight:700;font-size:15px;white-space:nowrap}
@@ -25,3 +25,4 @@ input[type=checkbox]{width:20px;height:20px;accent-color:var(--dawn);flex:none;m
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 textarea,select{width:100%;font:16px/1.45 "Nunito Sans",sans-serif;padding:10px 14px;border-radius:12px;border:2px solid #ffffff30;background:var(--bg);color:var(--ink);min-height:48px}textarea{resize:vertical;min-height:88px}
 .fondos{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fondo{padding:0;width:92px;height:60px;min-height:0;border-radius:10px;overflow:hidden;background:none;border:3px solid transparent}.fondo img{width:100%;height:100%;object-fit:cover;display:block}.fondo[aria-pressed=true]{border-color:var(--dawn)}
+.laminas{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px;margin:14px 0}.laminas button{display:block;padding:0;min-height:0;background:var(--bg);color:var(--ink);border-color:var(--line);overflow:hidden;text-align:left}.laminas img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 20%;display:block}.laminas span{display:block;padding:8px 10px;font-size:14px;line-height:1.3}

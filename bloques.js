@@ -4,7 +4,8 @@
 {
 const T=(l,e)=>["titulo",l||"Título","linea",e||"",1],X=(l)=>["texto",l||"Indicación","parrafo",""],C=l=>["cierre",l||"Mensaje al terminar","parrafo",""],O=(l)=>["opciones",l,"lista","",1];
 const A="Leer y pensar",J="Juegos",M="Momento personal",U="Todos juntos";
-window.GRUPOS=[J,U,M,A];
+const Pr="Profecías";
+window.GRUPOS=[J,Pr,U,M,A];
 window.BLOQUES = {
   trivia:{c:J,n:"Trivia",d:"Una pregunta con alternativas; al acertar aparece la explicación.",guia:"Lea la pregunta, deje que respondan y comente la explicación.",
     campos:[T("Pregunta"),O("Alternativas, una por línea. La correcta va PRIMERO (en el celular salen mezcladas)"),C("Explicación al acertar")],
@@ -27,6 +28,12 @@ window.BLOQUES = {
   pesca:{c:J,n:"Echar la red",d:"Lanzan la red y sale vacía, hasta que el presentador abre el otro lado.",guia:"Déjelos intentar un minuto. Luego abra el otro lado y pídales lanzar de nuevo.",abre:["Abrir el otro lado","Otro lado ABIERTO ✓","Primero abra el otro lado para que pesquen."],
     campos:[T(),X(),C("Mensaje cuando la red sale llena")],
     ej:{titulo:"Lance la red",texto:"Toque el botón para echar la red.",cierre:"La red era buena. Solo faltaba escuchar su voz."}},
+  simbolos:{c:Pr,n:"Símbolos y su significado",d:"Tocan cada imagen, la ven en grande y descubren qué significa según la Biblia.",guia:"Que abran cada símbolo. Pida a alguien leer en su Biblia el texto que lo explica.",
+    campos:[T(),X(),["cuadros","Símbolos","cuadros","",1],C()],
+    ej:{titulo:"La Biblia explica sus símbolos",texto:"Toque cada imagen para saber qué significa.",cuadros:["bestia","aguas","cuernos","dia"],cierre:"La Biblia se explica a sí misma."}},
+  senalar:{c:Pr,n:"Tocar partes de una imagen",d:"Con cualquier imagen: usted marca los puntos y ellos buscan qué es cada uno.",guia:"Deje que busquen cada parte. Después explíquelas una por una.",
+    campos:[T(),X(),["imagen","Imagen","foto"],["partes","Partes de la imagen","puntos","",1],C()],
+    ej:{titulo:"¿Qué es cada parte?",texto:"Elija un nombre y toque su lugar en la imagen.",imagen:"lamina:tabernaculo",partes:[{a:"Atrio",b:"El patio que rodeaba el santuario.",x:47,y:91},{a:"Altar del holocausto",b:"Allí se ofrecían los sacrificios.",x:26,y:81},{a:"Santuario",b:"El Lugar Santo y el Lugar Santísimo.",x:61,y:70}]}},
   votacion:{c:U,vivo:1,n:"Votación en vivo",d:"Votan sin dar su nombre y todos ven el resultado.",guia:"Invítelos a votar y comente el resultado.",
     campos:[T("Pregunta"),X(),O("Alternativas, una por línea")],ej:{titulo:"¿Cómo llega hoy?",opciones:["Con ánimo","Con cansancio","Con preocupación"]}},
   nube:{c:U,vivo:1,n:"Nube de palabras",d:"Cada uno elige una palabra y las más elegidas crecen en la pantalla de todos.",guia:"Pida que elijan una palabra y comente las que más crecieron.",
@@ -69,6 +76,64 @@ window.BLOQUES = {
 }
 // ¿Este paso muestra las respuestas de todos? "Buscar en la oscuridad" solo si tiene pregunta para votar
 window.esVivo = p => !!((window.BLOQUES[p.tipo]||{}).vivo||(p.tipo==="linterna"&&p.votar));
+// Símbolos con su imagen, lo que significan y el pasaje donde la Biblia lo explica. rx: cómo se reconocen en una reflexión
+window.SIMBOLOS = {
+  estatua:{a:"La estatua",img:"lamina:estatua",b:"Los reinos del mundo, uno después de otro, hasta que Dios establece el suyo.",r:"Daniel 2:37-44",rx:/\bestatua\b/},
+  piedra:{a:"La piedra que hiere la estatua",img:"lamina:piedra",b:"El Reino de Dios, que no será jamás destruido.",r:"Daniel 2:44, 45",rx:/piedra.{0,60}(estatua|no.{0,12}mano|cortada)|cortada, no con mano/},
+  bestia:{a:"Bestia",img:"lamina:bestias",b:"Un rey o un reino.",r:"Daniel 7:17, 23",rx:/\bbestias?\b/},
+  leon:{a:"León con alas de águila",img:"lamina:leon",b:"Babilonia, el primer reino. Es la misma nación que la cabeza de oro.",r:"Daniel 7:4; 2:37, 38; Jeremías 4:7",rx:/leon.{0,40}(alas|babilonia)|\boso\b.{0,200}leopardo/},
+  oso:{a:"Oso con tres costillas",img:"lamina:oso",b:"Medo-Persia, el reino que siguió a Babilonia.",r:"Daniel 7:5; 5:28",rx:/\boso\b/},
+  leopardo:{a:"Leopardo de cuatro alas y cuatro cabezas",img:"lamina:leopardo",b:"Grecia, que conquistó con rapidez y se dividió en cuatro.",r:"Daniel 7:6; 8:21, 22",rx:/leopardo/},
+  cuarta:{a:"La cuarta bestia",img:"lamina:cuarta",b:"El cuarto reino de la tierra: Roma.",r:"Daniel 7:7, 23",rx:/cuarta bestia|bestia (terrible|espantosa)|diez cuernos/},
+  cuernos:{a:"Cuernos",img:"lamina:cuernos",b:"Reyes o poderes que surgen de un reino.",r:"Daniel 7:24; 8:20-22",rx:/\bcuernos?\b/},
+  carnero:{a:"Carnero de dos cuernos",img:"lamina:carnero",b:"Los reyes de Media y de Persia.",r:"Daniel 8:20",rx:/\bcarnero\b/},
+  macho:{a:"Macho cabrío",img:"lamina:macho",b:"El rey de Grecia; su cuerno grande es el primer rey.",r:"Daniel 8:21",rx:/macho cabrio/},
+  aguas:{a:"Mar o muchas aguas",img:"lamina:aguas",b:"Pueblos, muchedumbres, naciones y lenguas.",r:"Apocalipsis 17:15",rx:/muchas aguas|(sube|suben|subia|subian|subio|salen|surge).{0,14}del mar|gran mar/},
+  vientos:{a:"Vientos",img:"lamina:vientos",b:"Guerras y conflictos entre las naciones.",r:"Jeremías 49:36, 37; Zacarías 7:14",rx:/cuatro vientos/},
+  alas:{a:"Alas",img:"lamina:alas",b:"Rapidez para avanzar o conquistar.",r:"Habacuc 1:6-8; Jeremías 4:13",rx:/alas de aguila|(cuatro|dos) alas/},
+  dia:{a:"Un día profético",img:"lamina:dia",b:"Un día representa un año.",r:"Ezequiel 4:6; Números 14:34",rx:/1[. ]?260|2[. ]?300|dia por ano|tiempo, y tiempos|setenta semanas|42 meses|cuarenta y dos meses/},
+  santuario:{a:"El santuario",img:"lamina:tabernaculo",b:"Figura del santuario del cielo, donde Cristo ministra por nosotros.",r:"Hebreos 8:1, 2, 5; 9:24",rx:/santuario|tabernaculo/},
+  mujer:{a:"Mujer vestida del sol",img:"lamina:mujer",b:"El pueblo de Dios, su iglesia fiel.",r:"2 Corintios 11:2; Efesios 5:25-27; Jeremías 6:2",rx:/mujer.{0,40}(sol|dragon|desierto|corona)|apocalipsis 12/},
+  dragon:{a:"El dragón",img:"lamina:dragon",b:"La serpiente antigua, que se llama diablo y Satanás.",r:"Apocalipsis 12:9",rx:/\bdragon\b/},
+  mar13:{a:"Bestia que sube del mar",img:"lamina:mar13",b:"Un poder que surge entre pueblos y naciones; reúne rasgos de las bestias de Daniel 7.",r:"Apocalipsis 13:1, 2; 17:15; Daniel 7:3-7",rx:/siete cabezas y diez cuernos|apocalipsis 13/},
+  tierra13:{a:"Bestia de dos cuernos como de cordero",img:"lamina:tierra13",b:"Un poder que surge de la tierra; parece cordero, pero habla como dragón.",r:"Apocalipsis 13:11",rx:/dos cuernos (semejantes|como)|apocalipsis 13/},
+  cordero:{a:"El Cordero",img:"lamina:cordero",b:"Jesús, que quita el pecado del mundo.",r:"Juan 1:29; Apocalipsis 5:6-9",rx:/\bel cordero\b|cordero de dios|cordero inmolado/},
+  candelabros:{a:"Candelabros de oro",img:"fondo:candelabros",b:"Las iglesias.",r:"Apocalipsis 1:20",rx:/candelabro|candelero|siete iglesias/},
+  angel1:{a:"El primer ángel",img:"lamina:angel1",b:"«Teman a Dios y denle gloria»: ha llegado la hora de su juicio.",r:"Apocalipsis 14:6, 7",rx:/primer angel|tres angeles|apocalipsis 14/},
+  angel2:{a:"El segundo ángel",img:"lamina:angel2",b:"Anuncia que Babilonia ha caído.",r:"Apocalipsis 14:8",rx:/segundo angel|tres angeles|apocalipsis 14/},
+  angel3:{a:"El tercer ángel",img:"lamina:angel3",b:"Advierte contra la adoración falsa y muestra a los que guardan los mandamientos y tienen la fe de Jesús.",r:"Apocalipsis 14:9-12",rx:/tercer angel|tres angeles|apocalipsis 14/},
+  patmos:{a:"Juan en Patmos",img:"lamina:patmos",b:"No es un símbolo: ahí recibió Juan la revelación de Jesucristo.",r:"Apocalipsis 1:1, 9",rx:/\bpatmos\b/},
+  espada:{a:"La espada",img:"lamina:espada",b:"La Palabra de Dios.",r:"Efesios 6:17; Hebreos 4:12",rx:/\bespada\b/},
+  sello:{a:"El libro sellado",img:"lamina:sello",b:"Solo el Cordero es digno de abrirlo.",r:"Apocalipsis 5:1-9",rx:/siete sellos|libro sellado/},
+  caballos:{a:"Los cuatro caballos",img:"lamina:caballos",b:"Aparecen al abrirse los primeros cuatro sellos.",r:"Apocalipsis 6:1-8",rx:/cuatro caballos|cuatro jinetes|caballo (blanco|rojo|negro|amarillo)/},
+  trompetas:{a:"Las siete trompetas",img:"lamina:trompetas",b:"La trompeta da aviso y advertencia.",r:"Apocalipsis 8:2; Ezequiel 33:3-6",rx:/siete trompetas/},
+  remanente:{a:"El remanente",img:"fondo:remanente",b:"Los que guardan los mandamientos de Dios y tienen el testimonio de Jesucristo.",r:"Apocalipsis 12:17",rx:/\bremanente\b/},
+  milenio:{a:"El milenio",img:"fondo:c27",b:"Mil años en que Satanás está atado y los redimidos reinan con Cristo.",r:"Apocalipsis 20:1-6",rx:/milenio|mil anos/},
+  ciudad:{a:"La Nueva Jerusalén",img:"fondo:ciudad",b:"La ciudad santa, el tabernáculo de Dios con los hombres.",r:"Apocalipsis 21:2, 3",rx:/nueva jerusalen|santa ciudad|ciudad santa/},
+  tierranueva:{a:"La Tierra Nueva",img:"fondo:c28",b:"Ya no habrá muerte, ni llanto, ni dolor.",r:"Apocalipsis 21:1, 4; Isaías 65:25",rx:/tierra nueva/},
+  ebenezer:{a:"Eben-ezer",img:"fondo:ebenezer",b:"«Piedra de ayuda»: hasta aquí nos ayudó Jehová.",r:"1 Samuel 7:12",rx:/eben ?-?ezer/},
+  sabado:{a:"El sábado",img:"fondo:sabado",b:"Señal entre Dios y su pueblo, y memorial de la creación.",r:"Ezequiel 20:12, 20; Éxodo 20:8-11",rx:/\bsabado\b/},
+  lampara:{a:"La lámpara",img:"fondo:c18",b:"La Palabra de Dios, que alumbra el camino.",r:"Salmos 119:105; 2 Pedro 1:19",rx:/\blamparas?\b/},
+  segunda:{a:"La nube de su venida",img:"fondo:c25",b:"Jesús volverá y todo ojo lo verá.",r:"Apocalipsis 1:7; Hechos 1:9-11",rx:/segunda venida|todo ojo le vera|(cristo|jesus) (viene|volvera|regresa)/},
+  resurreccion:{a:"La resurrección",img:"fondo:c26",b:"Los que duermen en el polvo serán despertados.",r:"Daniel 12:2; 1 Tesalonicenses 4:16",rx:/resurreccion|duermen en el polvo/},
+  cruz:{a:"La cruz",img:"fondo:c09",b:"Cristo murió por nosotros y resucitó.",r:"1 Corintios 15:3, 4",rx:/\bla cruz\b/}
+};
+const sinTildes=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s+/g," ");
+window.cuadroDe = k => {const s=window.SIMBOLOS[k];return s&&{img:s.img,a:s.a,b:s.b,r:s.r}};
+// Busca qué símbolos aparecen en los textos de una reflexión
+window.simbolosEn = (r,notas) => {const t=[],ver=v=>{if(typeof v==="string"){if(!/^(data|lamina|fondo):/.test(v))t.push(v)}else if(v&&typeof v==="object")Object.values(v).forEach(ver)};ver([r.titulo,r.cita,r.descripcion,(r.pasos||[]).filter(p=>p.tipo!=="simbolos"),notas]);const s=sinTildes(t.join(" · "));return Object.keys(window.SIMBOLOS).filter(k=>window.SIMBOLOS[k].rx.test(s))};
+window.cuadrosDe = v => (Array.isArray(v)?v:[]).map(q=>typeof q==="string"?window.cuadroDe(q):q).filter(q=>q&&q.a).map(q=>({img:String(q.img||"").slice(0,400000),a:String(q.a).slice(0,60),b:String(q.b||"").slice(0,300),r:String(q.r||"").slice(0,120)})).slice(0,12);
+// Puntos de partida listos: usan la herramienta "senalar" con su imagen y sus partes
+window.PLANTILLAS = {
+  estatua:{tipo:"senalar",c:"Profecías",n:"La estatua de Daniel 2",d:"Eligen un reino y tocan la parte de la estatua que lo representa.",ej:{titulo:"¿Qué parte es cada reino?",texto:"Elija un reino y toque su parte en la estatua.",imagen:"lamina:estatua",cierre:"Los reinos pasan. El Reino de Dios permanece para siempre.",partes:[
+    {a:"Babilonia",b:"La cabeza de oro (Daniel 2:37, 38).",x:50,y:14},{a:"Medo-Persia",b:"El pecho y los brazos de plata (Daniel 2:39; 5:28).",x:50,y:32},{a:"Grecia",b:"El vientre y los muslos de bronce (Daniel 2:39; 8:21).",x:50,y:51},{a:"Roma",b:"Las piernas de hierro, el cuarto reino (Daniel 2:40).",x:50,y:73},{a:"Reinos divididos",b:"Los pies, en parte de hierro y en parte de barro (Daniel 2:41-43).",x:50,y:90},{a:"Reino de Dios",b:"La piedra que hiere la estatua y permanece para siempre (Daniel 2:44, 45).",x:80,y:81}]}},
+  bestias7:{tipo:"senalar",c:"Profecías",n:"Las cuatro bestias de Daniel 7",d:"Eligen un reino y tocan la bestia que lo representa.",ej:{titulo:"¿Qué reino es cada bestia?",texto:"Elija un reino y toque su bestia.",imagen:"lamina:bestias",cierre:"Después de las bestias, el reino es dado a los santos del Altísimo (Daniel 7:27).",partes:[
+    {a:"Babilonia",b:"El león con alas de águila (Daniel 7:4).",x:27,y:22},{a:"Medo-Persia",b:"El oso con tres costillas en la boca (Daniel 7:5).",x:78,y:27},{a:"Grecia",b:"El leopardo de cuatro alas y cuatro cabezas (Daniel 7:6).",x:17,y:74},{a:"Roma",b:"La bestia terrible de diez cuernos (Daniel 7:7).",x:72,y:72}]}}
+};
+// Ordena los puntos recibidos de un archivo o de Claude
+window.puntosDe = v => (Array.isArray(v)?v:[]).map(q=>({a:String(q&&q.a||"").trim().slice(0,60),b:String(q&&q.b||"").trim().slice(0,300),x:Math.max(2,Math.min(98,+(q&&q.x)||50)),y:Math.max(2,Math.min(98,+(q&&q.y)||50))})).filter(q=>q.a).slice(0,10);
+// Convierte una plantilla ("estatua") en su herramienta, conservando los textos que se hayan escrito
+window.desdePlantilla = q => {if(!q||!Object.hasOwn(window.PLANTILLAS,q.tipo))return q;const P=window.PLANTILLAS[q.tipo],o={...JSON.parse(JSON.stringify(P.ej)),tipo:P.tipo,guia:q.guia};["titulo","texto","cierre"].forEach(c=>{if(q[c])o[c]=q[c]});return o};
 window.TEMAS = {noche:"Azul noche",campo:"Verde campo",amanecer:"Amanecer",claro:"Claro",trigo:"Trigo (claro)",bronce:"Bronce",oceano:"Océano",purpura:"Púrpura",cielo:"Cielo (claro)",rosa:"Rosa (claro)",vino:"Vino",terracota:"Terracota"};
 // Pestañas del panel central. Una reflexión sin sección va en la primera
 window.SECCIONES = {refl:"Reflexiones",creencias:"28 creencias"};
