@@ -66,7 +66,7 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=3"></script>
+<script src="bloques.js?v=4"></script>
 <script src="nucleo.js?v=2"></script>
 <script>
 (async()=>{
@@ -79,7 +79,7 @@ if(!R.creada)try{await N.cargar(RID+"/guion.js");await Promise.all([N.cargar(RID
 catch(e){$("who").textContent=e.message+". Recargue la página.";return}
 // Las reflexiones creadas en el panel arman su guion a partir de sus bloques
 function guionDe(notas){const P=pasosDe(R);return{pasos:P.map((p,i)=>{const B=window.BLOQUES[p.tipo]||{},n=notas[p.k||"inicio"]||(i?B.guia:"Muestre el QR (abajo) y espere que todos entren. Mire el contador arriba.")||"";
-  return{t:nombrePaso(p),k:p.k,tipo:p.tipo,opciones:p.opciones,say:esc(n).replace(/\n/g,"<br>"),lista:p.opciones&&p.tipo==="ordenar"?{titulo:"Orden correcto",nota:"Solo usted ve esta ayuda.",valores:p.opciones.map((o,i)=>i+1+". "+o)}:p.opciones&&!B.vivo&&p.tipo!=="completar"?{titulo:p.tipo==="trivia"?"Alternativas":"Lo que pueden tocar",nota:p.tipo==="trivia"?"Respuesta correcta: "+p.opciones[0]:"Lo que cada uno hace es privado.",valores:p.opciones}:null,
+  return{t:nombrePaso(p),k:p.k,tipo:p.tipo,vivo:esVivo(p),opciones:p.tipo==="linterna"?(p.opciones||[]).slice(0,6):p.opciones,say:esc(n).replace(/\n/g,"<br>"),lista:p.opciones&&p.tipo==="ordenar"?{titulo:"Orden correcto",nota:"Solo usted ve esta ayuda.",valores:p.opciones.map((o,i)=>i+1+". "+o)}:p.opciones&&!esVivo(p)&&p.tipo!=="completar"?{titulo:p.tipo==="trivia"?"Alternativas":"Lo que pueden tocar",nota:p.tipo==="trivia"?"Respuesta correcta: "+p.opciones[0]:"Lo que cada uno hace es privado.",valores:p.opciones}:null,
     abrir:B.abre?{cerrado:B.abre[0],abierto:B.abre[1],aviso:B.abre[2]}:null}})}}
 const G=R.creada?guionDe({}):window.GUIONES[RID];let STEPS=G.pasos;const POINTS=G.puntos||[], O=window.OPCIONES||{}, VS=window.VERSICULOS||{}, LS=`puntos-${RID}-${SALA}`, T0=Date.now();
 let paso=0, abierto=false, verso=null, lastPrev="", lastStep=-1, since=Date.now(), ref=null, quita=[], names={}, listo=false;
@@ -119,7 +119,7 @@ const verPrevia=()=>{const w=$("prev").contentWindow;w&&w.postMessage({refl:R,pa
 addEventListener("message",e=>{if(e.source===$("prev").contentWindow&&e.data&&e.data.vistaLista)verPrevia()});
 // Resultados de la votación en vivo
 let vk="",vq=null;
-function verVotos(s){const k=(window.BLOQUES[s.tipo]||{}).vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):s.tipo==="luces"?["Luces encendidas"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;if(vq){vq();vq=null}if(!k)return;
+function verVotos(s){const k=s.vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):s.tipo==="luces"?["Luces encendidas"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;if(vq){vq();vq=null}if(!k)return;
   const q=db.ref(`refl/${RID}/votos/${SALA}/${k}`),h=q.on("value",x=>{const c=op.map(()=>0);Object.values(x.val()||{}).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
     $("votos").innerHTML=`<strong>Resultado en vivo</strong><p class="small">${t} ${t===1?"respuesta":"respuestas"}${s.tipo==="escala"&&t?" · promedio "+(c.reduce((a,b,i)=>a+b*i,0)/t).toFixed(1).replace(".",","):""}</p>${op.map((o,i)=>`<div class="vr"><i style="width:${t?Math.round(c[i]/t*100):0}%"></i><span>${esc(o)}</span><span>${c[i]}</span></div>`).join("")}`});vq=()=>q.off("value",h)}
 function drawSalas(){

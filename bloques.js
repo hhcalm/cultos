@@ -22,7 +22,7 @@ window.BLOQUES = {
     campos:[T(),X(),["imagen","Imagen (si no pone una, usa la portada)","foto"],C()],
     ej:{titulo:"Arme la imagen",texto:"Toque dos piezas para cambiarlas de lugar.",cierre:"Dios ve la imagen completa, aunque nosotros solo veamos piezas."}},
   linterna:{c:J,n:"Buscar en la oscuridad",d:"Mueven una luz con el dedo para encontrar palabras escondidas.",guia:"Invítelos a mover la luz con el dedo hasta encontrar todo.",
-    campos:[T(),X(),O("Palabras escondidas (de 2 a 6), una por línea"),C()],
+    campos:[T(),X(),O("Palabras escondidas (de 2 a 6), una por línea"),C(),["votar","Pregunta para votar entre esas palabras al terminar; todos ven el gráfico (opcional)","linea","Ej.: ¿Cuál fue la suya?"]],
     ej:{titulo:"Una luz en la oscuridad",texto:"Mueva el dedo para alumbrar.",opciones:["Paz","Perdón","Esperanza"],cierre:"Con luz, lo que buscábamos siempre estuvo ahí."}},
   pesca:{c:J,n:"Echar la red",d:"Lanzan la red y sale vacía, hasta que el presentador abre el otro lado.",guia:"Déjelos intentar un minuto. Luego abra el otro lado y pídales lanzar de nuevo.",abre:["Abrir el otro lado","Otro lado ABIERTO ✓","Primero abra el otro lado para que pesquen."],
     campos:[T(),X(),C("Mensaje cuando la red sale llena")],
@@ -67,6 +67,8 @@ window.BLOQUES = {
     campos:[T(),X(),["pares","Tarjetas","pares","Lo que se ve al frente|Lo que aparece al tocarla",1]],ej:{titulo:"Descubra cada una",pares:[{a:"El anillo",b:"Sigue siendo hijo."},{a:"Las sandalias",b:"Ya no es un esclavo."}]}}
 };
 }
+// ¿Este paso muestra las respuestas de todos? "Buscar en la oscuridad" solo si tiene pregunta para votar
+window.esVivo = p => !!((window.BLOQUES[p.tipo]||{}).vivo||(p.tipo==="linterna"&&p.votar));
 window.TEMAS = {noche:"Azul noche",campo:"Verde campo",amanecer:"Amanecer",claro:"Claro"};
 // Pasos completos de una reflexión creada: el primero siempre es la portada
 window.pasosDe = r => [{tipo:"inicio",titulo:"Inicio"},...(r.pasos||[])];
