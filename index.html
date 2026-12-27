@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Reflexiones interactivas</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0b1a2e">
+<link rel="icon" href="iconos/icono-192.png">
+<link rel="apple-touch-icon" href="iconos/icono-apple.png">
+<meta name="apple-mobile-web-app-title" content="Cultos">
+<script>/* Se instala solo desde el menú del navegador: aquí se evita el aviso automático */addEventListener("beforeinstallprompt",e=>e.preventDefault())</script>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="estilo.css?v=2">
 <style>
@@ -130,7 +136,7 @@ function pintar(){
   if(admin&&tab==="pres")return pintarPersonas();
   if(admin&&tab==="sitio")return pintarSitio();
   const L=mias.filter(r=>seccionDe(r)===tab);if(tab==="creencias")L.sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),"es",{numeric:true}));
-  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a></div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);return `<article class="refl">
+  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a><button class="ghost chico" data-a="cargar">Cargar varias</button></div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);return `<article class="refl">
     <img class="port" src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><div class="cuerpo"><h2>${esc(r.titulo)}</h2><p class="cita">${esc(r.cita)}${r.minutos?` · ${r.minutos} minutos aprox.`:""}</p><p>${esc(r.descripcion)}</p>${admin&&r.creada?`<div class="fila" style="margin-top:14px"><a class="boton ghost chico" href="crear.html?id=${r.id}">Editar reflexión</a><button class="ghost chico" data-a="duplicar" data-r="${r.id}">Duplicar</button><button class="rojo chico" data-a="borrar" data-r="${r.id}">Eliminar</button></div>`:""}</div>
     <div class="grupos">${G.map(([s,g])=>{const k=`data-r="${r.id}" data-s="${s}"`,q=admin?guias(r.id,s):[];return `<div class="grupo"><div><h3>${esc(g.nombre)}</h3><p class="vivo" data-vivo="${r.id}/${s}"></p>${admin?`<p class="small">${q.length?"Guía: "+esc(q.join(", ")):"Sin presentador asignado"}</p>`:""}</div>
       <div class="fila"><a class="boton chico" href="${esc(N.urlA(r.id,s))}">Presentar</a><button class="ghost chico" data-a="enviar" ${k}>Enviar link</button><button class="ghost chico" data-a="qr" ${k}>QR</button>${admin?`<button class="ghost chico" data-a="editar" ${k}>Editar</button>`:""}</div></div>`}).join("")||`<p class="small" style="padding:16px 0">${admin?"Todavía no hay grupos. Cree el primero para poder presentar.":"Todavía no tiene un grupo en esta reflexión."}</p>`}
@@ -142,7 +148,7 @@ $("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const {
   if(a==="enviar")N.enviar(ref.titulo+" · "+g.nombre,N.urlP(r,s));
   if(a==="qr"){abrir(`<h2>${esc(g.nombre)}</h2><p class="small" style="margin-bottom:12px">QR para los participantes de «${esc(ref.titulo)}».</p><div class="qr"></div><div class="pie"><button class="ghost" data-x>Cerrar</button></div>`);N.qr(dlg.querySelector(".qr"),N.urlP(r,s),ref.titulo+" - "+g.nombre)}
   if(a==="crear")formGrupo(r);if(a==="editar")formGrupo(r,s);
-  if(a==="persona")formPersona(k);if(a==="duplicar")duplicar(ref);if(a==="borrar")borrar(ref);
+  if(a==="persona")formPersona(k);if(a==="cargar")elegirPaquete();if(a==="duplicar")duplicar(ref);if(a==="borrar")borrar(ref);
 };
 function abrir(h){dlg.innerHTML=h;dlg.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>dlg.close());if(!dlg.open)dlg.showModal()}
 const seguro=(b,f)=>b.onclick=()=>{if(b.dataset.c)return f();b.dataset.c=1;b.textContent="¿Seguro? Toque otra vez"};
@@ -158,6 +164,24 @@ function formGrupo(r,s){const g=s?infos[r][s]:null;
     Object.entries(accesos).forEach(([k,p])=>{if((((p.refl||{})[r]||{}).salas||{})[s])u[`accesos/${k}/refl/${r}/salas/${s}`]=null});
     db.ref().update(u).then(()=>{dlg.close();N.aviso("Grupo eliminado")}).catch(falla)});
 }
+// Cargar varias reflexiones desde un archivo .json (una lista con el mismo formato que entrega Claude)
+function elegirPaquete(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{if(!i.files[0])return;
+  let L=null;try{const j=JSON.parse(await i.files[0].text());L=(Array.isArray(j)?j:[j]).map(armar).filter(Boolean)}catch(e){}
+  if(!L||!L.length)return N.aviso("Ese archivo no tiene reflexiones. Elija el archivo .json.");formPaquete(L)};i.click()}
+function armar(j){if(!j||!Array.isArray(j.pasos))return null;const tx=(v,n)=>typeof v==="string"||typeof v==="number"?String(v).trim().slice(0,n):"",B=window.BLOQUES,notas={},pasos=[];
+  j.pasos.slice(0,30).forEach((q,i)=>{const b=q&&Object.hasOwn(B,q.tipo)?B[q.tipo]:null;if(!b)return;const p={k:"p"+i+Math.random().toString(36).slice(2,8),tipo:q.tipo};
+    b.campos.forEach(([c,,t])=>{if(t==="foto")return;const v=Array.isArray(q[c])?q[c]:[];
+      p[c]=t==="lista"?v.map(x=>tx(x,140)).filter(Boolean).slice(0,12):t==="pares"?v.map(x=>({a:tx(x&&x.a,80),b:tx(x&&x.b,500)})).filter(x=>x.a&&x.b).slice(0,12):tx(q[c],t==="linea"?160:2500)});
+    const g=tx(q.guia,3000);if(g)notas[p.k]=g;pasos.push(p)});
+  const g=tx(j.guia_inicio,3000);if(g)notas.inicio=g;const titulo=tx(j.titulo,80);if(!titulo||!pasos.length)return null;
+  return {notas,r:{titulo,cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:"noche",portada:/^fondo:/.test(j.portada||"")&&N.FONDOS.includes(j.portada.slice(6))?j.portada:"fondo:mar",seccion:Object.hasOwn(window.SECCIONES,j.seccion)?j.seccion:tab==="creencias"?"creencias":"refl",pasos}}}
+function formPaquete(L){const n=t=>t.trim().toLowerCase(),ya=new Set(R.map(r=>n(r.titulo)));
+  abrir(`<h2>Cargar ${L.length} ${L.length===1?"reflexión":"reflexiones"}</h2><p class="small">Desmarque las que no quiera agregar.</p><form>${L.map((x,i)=>`<label class="ck"><input type="checkbox" value="${i}" ${ya.has(n(x.r.titulo))?"":"checked"}> <span>${esc(x.r.titulo)}${ya.has(n(x.r.titulo))?'<span class="small"> · ya la tiene</span>':""}</span></label>`).join("")}<div class="pie"><button type="button" class="ghost" data-x>Cancelar</button><button id="cp">Agregar</button></div></form>`);
+  dlg.querySelector("form").onsubmit=async e=>{e.preventDefault();const S=[...dlg.querySelectorAll("input:checked")].map(c=>L[+c.value]);if(!S.length)return N.aviso("Marque al menos una.");
+    $("cp").disabled=true;$("cp").textContent="Agregando…";const u={},t=Date.now();
+    S.forEach((x,i)=>{const id=N.idNuevo(x.r.titulo);R.push({id,titulo:x.r.titulo});u["creadas/"+id]={...x.r,creado:t-i};u["notas/"+id]=x.notas});
+    juntar();
+    try{await db.ref().update(u);dlg.close();N.aviso(S.length===1?"Se agregó 1 reflexión":`Se agregaron ${S.length} reflexiones`)}catch(x){falla(x);$("cp").disabled=false;$("cp").textContent="Agregar"}}}
 async function duplicar(r){try{const id=N.idNuevo(r.titulo),{id:_,creada:__,...d}=r,n=(await db.ref("notas/"+r.id).once("value")).val();
   await db.ref().update({["creadas/"+id]:{...d,titulo:r.titulo+" (copia)",creado:Date.now()},["notas/"+id]:n});N.aviso("Copia creada")}catch(e){falla(e)}}
 function borrar(r){abrir(`<h2>Eliminar «${esc(r.titulo)}»</h2><p>Se borran la reflexión, sus grupos y sus links. Los presentadores dejarán de verla. No se puede deshacer.</p><div class="pie"><button class="ghost" data-x>Cancelar</button><button class="rojo" id="bs">Eliminar</button></div>`);
