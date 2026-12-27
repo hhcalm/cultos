@@ -55,11 +55,11 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=4"></script>
-<script src="nucleo.js?v=2"></script>
+<script src="bloques.js?v=5"></script>
+<script src="nucleo.js?v=3"></script>
 <script>
 {
-const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[]},notas={},sel=0,sucio=false,abierto=false;
+const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
 N.iniciar();const db=N.db;
 const clave=()=>"p"+Math.random().toString(36).slice(2,9);
 N.auth.onAuthStateChanged(async u=>{
@@ -83,6 +83,7 @@ function datos(){
   $("datos").innerHTML=`<label class="c" for="d1">Título</label><input type="text" id="d1" data-c="titulo" maxlength="80" placeholder="Ej.: La tormenta" value="${esc(R.titulo)}">
   <div class="dos"><div><label class="c" for="d2">Pasaje</label><input type="text" id="d2" data-c="cita" maxlength="60" placeholder="Ej.: Marcos 4" value="${esc(R.cita)}"></div><div><label class="c" for="d3">Minutos aprox.</label><input type="text" inputmode="numeric" id="d3" data-c="minutos" maxlength="3" placeholder="Ej.: 20" value="${esc(R.minutos||"")}"></div></div>
   <label class="c" for="d4">Descripción para los presentadores</label><textarea id="d4" data-c="descripcion" maxlength="240">${esc(R.descripcion)}</textarea>
+  <label class="c" for="d7">Pestaña del panel central</label><select id="d7" data-c="seccion">${Object.entries(window.SECCIONES).map(([k,n])=>`<option value="${k}" ${seccionDe(R)===k?"selected":""}>${n}</option>`).join("")}</select>
   <label class="c" for="d5">Colores</label><select id="d5" data-c="tema">${Object.entries(window.TEMAS).map(([k,n])=>`<option value="${k}" ${R.tema===k?"selected":""}>${n}</option>`).join("")}</select>
   <p style="font-weight:700;margin:16px 0 8px">Imagen de portada</p><div id="port"></div>
   <label class="c" for="d6">Guía para el presentador en la portada (opcional)</label><textarea id="d6" data-nota="inicio" placeholder="Ej.: Dé la bienvenida y espere que todos entren.">${esc(notas.inicio)}</textarea>`;
@@ -130,7 +131,7 @@ dlg.onclick=e=>{if(e.target===dlg||e.target.closest("[data-x]"))return dlg.close
 const ia={tema:"",quienes:"",minutos:"",extra:"",pega:"",usar:false};
 function pedido(){
   const bloques=Object.entries(B).map(([k,b])=>`- "${k}" (${b.n}): ${b.d} Campos: ${b.campos.filter(c=>c[2]!=="foto").map(c=>`${c[0]} [${c[1]}]${c[4]?" (obligatorio)":""}${c[2]==="lista"?" = lista de 2 a 12 textos cortos":c[2]==="pares"?' = lista de {"a": frente, "b": detrás}':""}`).join(", ")}.`).join("\n");
-  const actual=ia.usar&&R.pasos.length?`\n\nYa tengo este borrador. Mejórelo y devuélvalo completo:\n${JSON.stringify({titulo:R.titulo,cita:R.cita,descripcion:R.descripcion,minutos:R.minutos,tema:R.tema,guia_inicio:notas.inicio,pasos:R.pasos.map(({k,imagen,...p})=>({...p,guia:notas[k]}))},null,1)}`:"";
+  const actual=ia.usar&&R.pasos.length?`\n\nYa tengo este borrador. Mejórelo y devuélvalo completo:\n${JSON.stringify({titulo:R.titulo,cita:R.cita,descripcion:R.descripcion,minutos:R.minutos,tema:R.tema,...(/^fondo:/.test(R.portada)?{portada:R.portada}:{}),guia_inicio:notas.inicio,pasos:R.pasos.map(({k,imagen,...p})=>({...p,guia:notas[k]}))},null,1)}`:"";
   return `Ayúdeme a crear una reflexión cristiana interactiva. Un presentador la guía en vivo y los participantes la siguen en sus celulares, paso a paso.
 
 Tema o pasaje: ${ia.tema.trim()}
@@ -149,8 +150,8 @@ Cómo la quiero:
 - En "votacion", "nube" y "escala" no pregunte cosas íntimas: el resultado lo ven todos.${actual}
 
 Primero cuénteme la idea en 3 líneas. Después entregue la reflexión en un solo bloque de código JSON válido, sin comentarios, con esta forma:
-{"titulo":"","cita":"","descripcion":"","minutos":15,"tema":"noche","guia_inicio":"","pasos":[{"tipo":"texto","titulo":"","texto":"","guia":""}]}
-"tema" son los colores: noche, campo, amanecer o claro. "guia_inicio" es la bienvenida. Si después le pido cambios, entregue siempre el JSON completo de nuevo.`}
+{"titulo":"","cita":"","descripcion":"","minutos":15,"tema":"noche","portada":"fondo:mar","guia_inicio":"","pasos":[{"tipo":"texto","titulo":"","texto":"","guia":""}]}
+"tema" son los colores: ${Object.keys(window.TEMAS).join(", ")}. "portada" es la imagen: ${N.FONDOS.map(f=>"fondo:"+f).join(", ")}. "guia_inicio" es la bienvenida. Si después le pido cambios, entregue siempre el JSON completo de nuevo.`}
 function leerRespuesta(t){
   const c=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m=>m[1]).reverse();if(t.includes("{"))c.push(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
   let j=null;for(const x of c){for(const y of [x,x.replace(/,\s*([}\]])/g,"$1")]){try{const o=JSON.parse(y);if(o&&Array.isArray(o.pasos)){j=o;break}}catch(e){}}if(j)break}
@@ -162,7 +163,7 @@ function leerRespuesta(t){
       else if(t==="pares")p[c]=(Array.isArray(q[c])?q[c]:[]).map(x=>({a:tx(x&&x.a,80),b:tx(x&&x.b,500)})).filter(x=>x.a||x.b).slice(0,12);
       else p[c]=tx(q[c],t==="linea"?160:2500)});
     if(tx(q.guia,3000))n[p.k]=tx(q.guia,3000);pasos.push(p)});
-  return pasos.length?{pasos,n,omitidos,titulo:tx(j.titulo,80),cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:null,inicio:tx(j.guia_inicio,3000)}:null}
+  return pasos.length?{pasos,n,omitidos,titulo:tx(j.titulo,80),cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:null,portada:/^fondo:/.test(j.portada||"")&&N.FONDOS.includes(j.portada.slice(6))?j.portada:null,seccion:Object.hasOwn(window.SECCIONES,j.seccion)?j.seccion:null,inicio:tx(j.guia_inicio,3000)}:null}
 $("ideas").onclick=()=>{const hay=R.pasos.length>0;
   dlg.innerHTML=`<h2>Pedir ideas a Claude</h2><h3>1. Cuente qué necesita</h3>
   <label class="c" for="ia1">Tema o pasaje</label><input type="text" id="ia1" data-ia="tema" maxlength="200" placeholder="Ej.: El hijo pródigo, el perdón" value="${esc(ia.tema)}">
@@ -181,7 +182,7 @@ $("ideas").onclick=()=>{const hay=R.pasos.length>0;
   dlg.querySelectorAll("[data-arma]").forEach(b=>b.onclick=()=>{const x=leerRespuesta(ia.pega);
     if(!x){$("iaE").textContent=ia.pega.trim()?"No encontré la reflexión en ese texto. Copie la respuesta completa, incluido el recuadro con el código. Si Claude no lo puso, pídale: «Entrégueme el JSON completo».":"Pegue primero la respuesta de Claude.";return}
     if(b.dataset.arma==="todo"){if(hay&&!b.dataset.c1){b.dataset.c1=1;b.textContent="¿Seguro? Toque otra vez";return}
-      R.pasos=x.pasos;notas=x.n;if(x.inicio)notas.inicio=x.inicio;["titulo","cita","descripcion","minutos","tema"].forEach(c=>{if(x[c])R[c]=x[c]});datos()}
+      R.pasos=x.pasos;notas=x.n;if(x.inicio)notas.inicio=x.inicio;["titulo","cita","descripcion","minutos","tema","portada","seccion"].forEach(c=>{if(x[c])R[c]=x[c]});datos()}
     else{R.pasos=R.pasos.concat(x.pasos).slice(0,30);Object.assign(notas,x.n)}
     ia.pega="";dlg.close();sel=0;abierto=false;pasos();cambio();scrollTo(0,0);
     N.aviso(`Listo: ${x.pasos.length} pasos${x.omitidos?` (${x.omitidos} no se pudieron usar)`:""}. Revise los versículos con su Biblia y toque Guardar.`)});

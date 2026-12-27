@@ -21,7 +21,7 @@ const N=window.N={
   entrar(aviso){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
     N.auth.signInWithPopup(p).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code||""))aviso("No se pudo entrar. Si abrió este link desde WhatsApp u otra app, ábralo en Chrome o Safari. ("+(e.code||e.message)+")")})},
   // Imágenes: un fondo incluido ("fondo:mar") o una foto subida (data:image/jpeg)
-  FONDOS:["mar","amanecer","monte","campo","noche"],
+  FONDOS:["mar","amanecer","monte","campo","noche","anionuevo","mision","sabado","despertar","ciudad","estatua","bestias","santuario","angeles","pistas","creacion","brujula","camino","candelabros","remanente","lupa"],
   imagen:(v,base)=>/^data:image\/jpeg;base64,/.test(v||"")?v:(base||"")+"fondos/"+(N.FONDOS.includes(String(v||"").slice(6))?v.slice(6):"mar")+".svg",
   achicar:f=>new Promise((ok,mal)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);mal(new Error("Ese archivo no se pudo leer. Pruebe con una foto JPG o PNG."))};
     i.onload=()=>{let lado=1200,q=.82,s;do{const k=Math.min(1,lado/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);s=c.toDataURL("image/jpeg",q);lado*=.85;q=Math.max(.6,q-.06)}while(s.length>260000&&lado>300);URL.revokeObjectURL(u);ok(s)};i.src=u}),

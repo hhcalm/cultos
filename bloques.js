@@ -69,7 +69,10 @@ window.BLOQUES = {
 }
 // ¿Este paso muestra las respuestas de todos? "Buscar en la oscuridad" solo si tiene pregunta para votar
 window.esVivo = p => !!((window.BLOQUES[p.tipo]||{}).vivo||(p.tipo==="linterna"&&p.votar));
-window.TEMAS = {noche:"Azul noche",campo:"Verde campo",amanecer:"Amanecer",claro:"Claro"};
+window.TEMAS = {noche:"Azul noche",campo:"Verde campo",amanecer:"Amanecer",claro:"Claro",trigo:"Trigo (claro)",bronce:"Bronce",oceano:"Océano",purpura:"Púrpura",cielo:"Cielo (claro)",rosa:"Rosa (claro)",vino:"Vino",terracota:"Terracota"};
+// Pestañas del panel central. Una reflexión sin sección va en la primera
+window.SECCIONES = {refl:"Reflexiones",creencias:"28 creencias"};
+window.seccionDe = r => r.seccion==="creencias"?"creencias":"refl";
 // Pasos completos de una reflexión creada: el primero siempre es la portada
 window.pasosDe = r => [{tipo:"inicio",titulo:"Inicio"},...(r.pasos||[])];
 window.nombrePaso = p => p.titulo||p.ref||(window.BLOQUES[p.tipo]||{}).n||"Paso";
