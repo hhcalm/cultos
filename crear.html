@@ -57,8 +57,8 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=9"></script>
-<script src="nucleo.js?v=8"></script>
+<script src="bloques.js?v=11"></script>
+<script src="nucleo.js?v=10"></script>
 <script>
 {
 const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
@@ -144,7 +144,7 @@ function elegirSimbolo(p){const ya=new Set((p.cuadros||[]).map(q=>q.a));
   dlg.innerHTML=`<h2>Elija los símbolos</h2><p class="small">Cada uno trae su significado y el texto bíblico. Puede marcar varios.</p><form><div class="laminas">${Object.entries(window.SIMBOLOS).filter(([,q])=>!ya.has(q.a)).map(([k,q])=>`<label class="elige"><input type="checkbox" value="${k}"><img src="${N.imagen(q.img)}" alt="" loading="lazy"><span>${esc(q.a)}</span></label>`).join("")}</div><div class="fila pie-s"><button>Agregar</button><button type="button" class="ghost" data-x>Cancelar</button></div></form>`;dlg.showModal();
   dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const K=[...dlg.querySelectorAll("input:checked")].map(i=>i.value);p.cuadros=(p.cuadros||[]).concat(K.map(cuadroDe)).slice(0,12);dlg.close();pasos();cambio()}}
 // Arrastrar los números sobre la imagen
-$("pasos").addEventListener("pointerdown",e=>{const s=e.target.closest(".pin");if(!s)return;e.preventDefault();const z=$("mapa"),q=R.pasos[sel-1].partes[+s.dataset.pin];s.setPointerCapture(e.pointerId);
+$("pasos").addEventListener("pointerdown",e=>{const s=e.target.closest(".pin");if(!s)return;e.preventDefault();const z=$("mapa"),q=R.pasos[sel-1].partes[+s.dataset.pin];delete q.mas;s.setPointerCapture(e.pointerId);
   s.onpointermove=v=>{const r=z.getBoundingClientRect(),f=(n,a,b)=>Math.round(Math.max(3,Math.min(97,(n-a)/b*100))*10)/10;q.x=f(v.clientX,r.left,r.width);q.y=f(v.clientY,r.top,r.height);s.style.left=q.x+"%";s.style.top=q.y+"%"};
   s.onpointerup=s.onpointercancel=()=>{s.onpointermove=s.onpointerup=s.onpointercancel=null;cambio()}});
 $("mas").onclick=()=>{if(R.pasos.length>=30)return N.aviso("Una reflexión puede tener hasta 30 pasos.");

@@ -91,8 +91,8 @@ dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=9"></script>
-<script src="nucleo.js?v=8"></script>
+<script src="bloques.js?v=11"></script>
+<script src="nucleo.js?v=10"></script>
 <script>
 {
 const {$,esc}=N, R=window.REFLEXIONES, dlg=$("dlg");
@@ -243,18 +243,19 @@ function armar(j){if(!j||!Array.isArray(j.pasos))return null;const tx=(v,n)=>typ
   return {notas,r:{titulo,cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:"noche",portada:portada||(/^fondo:/.test(j.portada||"")&&N.fondoValido(j.portada.slice(6))?j.portada:"fondo:mar"),seccion:Object.hasOwn(window.SECCIONES,j.seccion)?j.seccion:tab==="creencias"?"creencias":"refl",pasos}}}
 // Cambia solo el título de las reflexiones de "28 creencias": links, grupos y contenido quedan igual
 // Página de símbolos para las reflexiones que los mencionan y todavía no la tienen
-const sinSimbolos=r=>r.creada&&!r.sinSimbolos&&!(r.pasos||[]).some(p=>p.tipo==="simbolos")&&(r.pasos||[]).length<28&&simbolosEn(r).length>0;
-const tienePlantilla=(r,im)=>(r.pasos||[]).some(p=>p.tipo==="senalar"&&p.imagen===im);
+const tieneGaleria=r=>(r.pasos||[]).some(p=>p.tipo==="simbolos"),sitio30=r=>r.creada&&(r.pasos||[]).length<29;
+const sinSimbolos=r=>sitio30(r)&&((!r.sinSimbolos&&!tieneGaleria(r)&&simbolosEn(r).length>0)||juegosPara(r).length>0);
 async function formSimbolos(){const L=R.filter(r=>seccionDe(r)==="refl"&&sinSimbolos(r));
   abrir('<p class="small">Buscando símbolos en sus reflexiones…</p>');let notas={};try{await Promise.all(L.map(async r=>{notas[r.id]=(await db.ref("notas/"+r.id).once("value")).val()||{}}))}catch(e){dlg.close();return falla(e)}
-  const D=L.map(r=>{const K=simbolosEn(r,notas[r.id]);return{r,K,est:K.includes("estatua")&&!tienePlantilla(r,"lamina:estatua"),bes:["leon","oso","leopardo","cuarta"].filter(k=>K.includes(k)).length>2&&!tienePlantilla(r,"lamina:bestias")}});
-  abrir(`<h2>Agregar símbolos</h2><p class="small">Estos símbolos aparecen en sus reflexiones. Se agrega una página donde se tocan para ver su imagen, qué significan y el texto bíblico. Desmarque lo que no quiera.</p><form>${D.map((d,i)=>`<fieldset data-i="${i}"><legend>${esc(d.r.titulo)}</legend>${d.K.map((k,j)=>`<label class="ck"><input type="checkbox" value="${k}" ${j<12?"checked":""}><img src="${N.imagen(SIMBOLOS[k].img)}" alt="" style="width:54px;height:38px;object-fit:cover;border-radius:6px"> <span>${esc(SIMBOLOS[k].a)}</span></label>`).join("")}${d.est?'<label class="ck"><input type="checkbox" class="pl" value="estatua" checked> <span><b>Juego:</b> tocar en la estatua qué parte es cada reino</span></label>':""}${d.bes?'<label class="ck"><input type="checkbox" class="pl" value="bestias7" checked> <span><b>Juego:</b> tocar qué reino es cada bestia</span></label>':""}</fieldset>`).join("")}<div class="pie"><button type="button" class="ghost" data-x>Cancelar</button><button>Agregar</button></div></form>`);
+  const D=L.map(r=>({r,K:tieneGaleria(r)||r.sinSimbolos?[]:simbolosEn(r,notas[r.id]),J:juegosPara(r,notas[r.id])}));
+  abrir(`<h2>Agregar símbolos</h2><p class="small">Se agrega una página para tocar los símbolos y ver qué significan, y los juegos que le correspondan a cada reflexión. Desmarque lo que no quiera.</p><form>${D.map((d,i)=>`<fieldset data-i="${i}"><legend>${esc(d.r.titulo)}</legend>${d.K.map((k,j)=>`<label class="ck"><input type="checkbox" value="${k}" ${j<12?"checked":""}><img src="${N.imagen(SIMBOLOS[k].img)}" alt="" style="width:54px;height:38px;object-fit:cover;border-radius:6px"> <span>${esc(SIMBOLOS[k].a)}</span></label>`).join("")}${d.J.map(t=>`<label class="ck"><input type="checkbox" class="pl" value="${t}" checked><img src="${N.imagen(PLANTILLAS[t].ej.imagen)}" alt="" style="width:54px;height:38px;object-fit:cover;object-position:50% 0;border-radius:6px"> <span><b>Juego:</b> ${esc(PLANTILLAS[t].n)}</span></label>`).join("")}</fieldset>`).join("")}<div class="pie"><button type="button" class="ghost" data-x>Cancelar</button><button>Agregar</button></div></form>`);
   dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const u={};let n=0;
-    dlg.querySelectorAll("fieldset").forEach(f=>{const {r}=D[+f.dataset.i],K=[...f.querySelectorAll("input:checked:not(.pl)")].map(c=>c.value).slice(0,12),pl=[...f.querySelectorAll(".pl:checked")].map(c=>c.value),nuevo=[],cl=()=>"s"+Math.random().toString(36).slice(2,9);
-      if(K.length)nuevo.push({...JSON.parse(JSON.stringify(BLOQUES.simbolos.ej)),tipo:"simbolos",k:cl(),cuadros:cuadrosDe(K)});
+    dlg.querySelectorAll("fieldset").forEach(f=>{const {r,K:K0,J}=D[+f.dataset.i],K=[...f.querySelectorAll("input:checked:not(.pl)")].map(c=>c.value).slice(0,12),pl=[...f.querySelectorAll(".pl:checked")].map(c=>c.value),nuevo=[],cl=()=>"s"+Math.random().toString(36).slice(2,9);
+      if(K.length)nuevo.push({...JSON.parse(JSON.stringify(BLOQUES.simbolos.ej)),tipo:"simbolos",k:cl(),cuadros:cuadrosDe(K)});else if(K0.length)u[`creadas/${r.id}/sinSimbolos`]=true;
       pl.forEach(t=>{const p={...desdePlantilla({tipo:t}),k:cl()};delete p.guia;nuevo.push(p)});
-      if(!nuevo.length){u[`creadas/${r.id}/sinSimbolos`]=true;return}
-      const P=[...r.pasos],v=P.findIndex(p=>p.tipo==="versiculo"),en=v>=0?v+1:Math.min(1,P.length);P.splice(en,0,...nuevo);u[`creadas/${r.id}/pasos`]=P.slice(0,30);n++});
+      J.filter(t=>!pl.includes(t)).forEach(t=>u[`creadas/${r.id}/sinJuegos/${t}`]=true);
+      if(!nuevo.length)return;
+      const P=[...r.pasos],g=P.map((p,i)=>["simbolos","senalar"].includes(p.tipo)?i:-1).filter(i=>i>=0).pop(),v=P.findIndex(p=>p.tipo==="versiculo"),en=g!==undefined?g+1:v>=0?v+1:Math.min(1,P.length);nuevo.splice(30-P.length);P.splice(en,0,...nuevo);u[`creadas/${r.id}/pasos`]=P;n++});
     db.ref().update(JSON.parse(JSON.stringify(u))).then(()=>{dlg.close();N.aviso(n===1?"Se actualizó 1 reflexión":`Se actualizaron ${n} reflexiones`)}).catch(falla)}}
 const pendiente=r=>{const i=window.CREENCIAS.findIndex(c=>c[0]===r.titulo);return i<0||(!/^data:/.test(r.portada||"")&&r.portada!=="fondo:"+N.PORTADAS[i])};
 function formNombres(){const L=R.filter(r=>r.creada&&seccionDe(r)==="creencias").map(r=>({r,i:creenciaDe(r.titulo)})).sort((a,b)=>(a.i<0?99:a.i)-(b.i<0?99:b.i));
