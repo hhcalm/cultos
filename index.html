@@ -6,13 +6,13 @@
 <meta name="robots" content="noindex">
 <title>Reflexiones interactivas</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=1">
+<link rel="stylesheet" href="estilo.css?v=2">
 <style>
 .wrap{max-width:960px;margin:0 auto;padding:20px 16px 90px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
 header h1{font-size:clamp(25px,6vw,34px)}
-nav{display:flex;gap:6px;margin-bottom:18px;border-bottom:1px solid var(--line)}
-nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 14px}
+nav{display:flex;gap:2px;overflow-x:auto;margin-bottom:18px;border-bottom:1px solid var(--line)}
+nav button{background:none;color:var(--soft);border:0;border-bottom:3px solid transparent;border-radius:0;padding:8px 12px;flex:none}
 nav button[aria-selected=true]{color:var(--ink);border-color:var(--dawn)}
 .refl{background:var(--deep);border-radius:20px;overflow:hidden;margin-bottom:22px;display:grid;grid-template-columns:260px minmax(0,1fr)}
 .refl>.port{width:100%;height:100%;min-height:150px;object-fit:cover;display:block;background:var(--sea)}
@@ -27,7 +27,7 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--dawn)}
 .persona strong{overflow-wrap:anywhere}
 .vacio{background:var(--deep);border-radius:16px;padding:24px;color:var(--soft)}
 .barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
-.puerta{max-width:460px;margin:8vh auto 0;text-align:center}.puerta img{width:100%;border-radius:20px;margin-bottom:22px}.puerta p{margin:10px 0 20px}.puerta button{width:100%}
+.puerta{max-width:460px;margin:8vh auto 0;text-align:center}.puerta img{width:100%;border-radius:20px;aspect-ratio:9/5;object-fit:cover;margin-bottom:22px}.puerta p{margin:10px 0 20px;white-space:pre-line}.puerta button{width:100%}
 dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);padding:22px;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto}
 dialog::backdrop{background:#030a14cc}
 dialog h2{font-size:24px;margin-bottom:12px}
@@ -41,14 +41,15 @@ fieldset{border:1px solid #ffffff30;border-radius:14px;margin:14px 0 0;padding:8
 <body>
 <div class="wrap">
   <section class="puerta" id="puerta">
-    <img src="153/portada.svg" alt="">
-    <h1>Reflexiones interactivas</h1>
+    <img id="sImg" src="fondos/mar.svg" alt="">
+    <h1 id="sTit">Reflexiones interactivas</h1>
+    <p id="sTxt" hidden></p>
     <p id="msg">Conectando…</p>
     <button id="entrar" hidden>Entrar con Google</button>
   </section>
   <main id="app" hidden>
     <header><div><h1 id="titulo"></h1><p class="small" id="quien"></p></div><button class="ghost chico" id="salir">Salir</button></header>
-    <nav id="tabs" role="tablist" hidden><button role="tab" data-v="refl">Reflexiones</button><button role="tab" data-v="pres">Presentadores</button></nav>
+    <nav id="tabs" role="tablist" hidden><button role="tab" data-v="refl">Reflexiones</button><button role="tab" data-v="pres">Presentadores</button><button role="tab" data-v="sitio">Apariencia</button></nav>
     <div id="vista"></div>
   </main>
 </div>
@@ -57,18 +58,25 @@ fieldset{border:1px solid #ffffff30;border-radius:14px;margin:14px 0 0;padding:8
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="firebase-config.js?v=1"></script>
-<script src="catalogo.js?v=1"></script>
-<script src="nucleo.js?v=1"></script>
+<script src="firebase-config.js?v=2"></script>
+<script src="catalogo.js?v=2"></script>
+<script src="bloques.js?v=2"></script>
+<script src="nucleo.js?v=2"></script>
 <script>
 {
 const {$,esc}=N, R=window.REFLEXIONES, dlg=$("dlg");
-let yo="", admin=false, tab="refl", infos={}, accesos={}, mio={}, vivos={}, quita=[];
+const FIJAS=R.slice();
+let sitio={}, creadas={}, yo="", admin=false, tab="refl", infos={}, accesos={}, mio={}, vivos={}, quita=[];
 N.iniciar();
 const db=N.db, falla=e=>N.aviso(/PERMISSION/i.test(e.code||e.message||"")?"Firebase no dio permiso. Revise que las reglas nuevas estén publicadas.":"Error: "+e.message);
 const oir=(ruta,f,mal)=>{const q=db.ref(ruta),c=q.on("value",s=>f(s.val()),mal||falla);const off=()=>q.off("value",c);quita.push(off);return off};
-const pasos=r=>((window.GUIONES||{})[r]||{pasos:[]}).pasos;
-const guiones=Promise.all(R.map(r=>N.cargar(r.id+"/guion.js").catch(()=>{})));
+const pasos=r=>N.refl(r)&&N.refl(r).creada?pasosDe(N.refl(r)).map(p=>({t:nombrePaso(p)})):((window.GUIONES||{})[r]||{pasos:[]}).pasos;
+function juntar(){R.length=0;R.push(...FIJAS,...Object.entries(creadas).map(([id,r])=>({...r,id,creada:true})).sort((a,b)=>(b.creado||0)-(a.creado||0)))}
+// Pantalla de inicio: la ve cualquiera, la cambia solo el administrador
+function verSitio(){$("sImg").src=N.imagen(sitio.imagen);$("sTit").textContent=sitio.titulo||"Reflexiones interactivas";$("sTxt").textContent=sitio.texto||"";$("sTxt").hidden=!sitio.texto;document.title=sitio.titulo||"Reflexiones interactivas"}
+try{sitio=JSON.parse(localStorage.getItem("sitio")||"{}")||{};verSitio()}catch(e){}
+db.ref("sitio").on("value",s=>{sitio=s.val()||{};verSitio();try{localStorage.setItem("sitio",JSON.stringify(sitio))}catch(e){}},()=>{});
+const guiones=Promise.all(FIJAS.map(r=>N.cargar(r.id+"/guion.js").catch(()=>{})));
 
 $("entrar").onclick=()=>N.entrar(t=>$("msg").textContent=t);
 $("salir").onclick=()=>N.auth.signOut();
@@ -76,7 +84,7 @@ $("tabs").onclick=e=>{const v=e.target.dataset.v;if(v){tab=v;pintar()}};
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 
 N.auth.onAuthStateChanged(async u=>{
-  quita.forEach(f=>f());quita=[];vivos={};infos={};accesos={};mio={};if(dlg.open)dlg.close();
+  quita.forEach(f=>f());quita=[];vivos={};infos={};accesos={};mio={};creadas={};juntar();if(dlg.open)dlg.close();
   $("app").hidden=!u;$("puerta").hidden=!!u;$("entrar").hidden=!!u;
   if(!u){$("msg").textContent="Entre con su cuenta de Google para ver las reflexiones que tiene asignadas.";return}
   yo=(u.email||"").toLowerCase();admin=yo===N.DUENO;tab="refl";
@@ -84,15 +92,18 @@ N.auth.onAuthStateChanged(async u=>{
   $("vista").innerHTML='<p class="small">Cargando…</p>';
   await guiones;
   if(admin){
-    R.forEach(r=>oir(N.info(r.id),v=>{infos[r.id]=v||{};pintar()}));
+    const oidas=new Set(),seguirInfos=()=>R.forEach(r=>{if(oidas.has(r.id))return;oidas.add(r.id);oir(N.info(r.id),v=>{infos[r.id]=v||{};pintar()})});
+    seguirInfos();oir("creadas",v=>{creadas=v||{};juntar();seguirInfos();pintar()});
     oir("accesos",v=>{accesos=v||{};pintar()});
   }else{
     let sub=[];
     oir("accesos/"+N.clave(yo),v=>{
       sub.forEach(f=>f());sub=[];infos={};mio=(v&&v.refl)||{};
-      R.forEach(r=>{const a=mio[r.id];if(!a)return;
-        if(a.todas===true)sub.push(oir(N.info(r.id),x=>{infos[r.id]=x||{};pintar()}));
-        else Object.keys(a.salas||{}).forEach(s=>sub.push(oir(N.info(r.id)+"/"+s,x=>{infos[r.id]=infos[r.id]||{};if(x)infos[r.id][s]=x;else delete infos[r.id][s];pintar()})));
+      creadas={};juntar();
+      Object.entries(mio).forEach(([id,a])=>{
+        if(!FIJAS.some(r=>r.id===id))sub.push(oir("creadas/"+id,x=>{if(x)creadas[id]=x;else delete creadas[id];juntar();pintar()}));
+        if(a.todas===true)sub.push(oir(N.info(id),x=>{infos[id]=x||{};pintar()}));
+        else Object.keys(a.salas||{}).forEach(s=>sub.push(oir(N.info(id)+"/"+s,x=>{infos[id]=infos[id]||{};if(x)infos[id][s]=x;else delete infos[id][s];pintar()})));
       });pintar();
     });
   }
@@ -113,20 +124,21 @@ function vivo(k){const el=document.querySelector(`[data-vivo="${k}"]`),v=vivos[k
 function pintar(){
   document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.v===tab));
   if(admin&&tab==="pres")return pintarPersonas();
+  if(admin&&tab==="sitio")return pintarSitio();
   const L=admin?R:R.filter(r=>mio[r.id]);
-  $("vista").innerHTML=L.length?L.map(r=>{const G=lista(r.id);return `<article class="refl">
-    <img class="port" src="${r.id}/portada.svg" alt=""><div class="cuerpo"><h2>${esc(r.titulo)}</h2><p class="cita">${esc(r.cita)}${r.minutos?` · ${r.minutos} minutos aprox.`:""}</p><p>${esc(r.descripcion)}</p></div>
+  $("vista").innerHTML=(admin?`<div class="barra"><p>Cree una reflexión nueva y asígnela a sus presentadores.</p><a class="boton chico" href="crear.html">+ Crear reflexión</a></div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);return `<article class="refl">
+    <img class="port" src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><div class="cuerpo"><h2>${esc(r.titulo)}</h2><p class="cita">${esc(r.cita)}${r.minutos?` · ${r.minutos} minutos aprox.`:""}</p><p>${esc(r.descripcion)}</p>${admin&&r.creada?`<div class="fila" style="margin-top:14px"><a class="boton ghost chico" href="crear.html?id=${r.id}">Editar reflexión</a><button class="ghost chico" data-a="duplicar" data-r="${r.id}">Duplicar</button><button class="rojo chico" data-a="borrar" data-r="${r.id}">Eliminar</button></div>`:""}</div>
     <div class="grupos">${G.map(([s,g])=>{const k=`data-r="${r.id}" data-s="${s}"`,q=admin?guias(r.id,s):[];return `<div class="grupo"><div><h3>${esc(g.nombre)}</h3><p class="vivo" data-vivo="${r.id}/${s}"></p>${admin?`<p class="small">${q.length?"Guía: "+esc(q.join(", ")):"Sin presentador asignado"}</p>`:""}</div>
       <div class="fila"><a class="boton chico" href="${esc(N.urlA(r.id,s))}">Presentar</a><button class="ghost chico" data-a="enviar" ${k}>Enviar link</button><button class="ghost chico" data-a="qr" ${k}>QR</button>${admin?`<button class="ghost chico" data-a="editar" ${k}>Editar</button>`:""}</div></div>`}).join("")||`<p class="small" style="padding:16px 0">${admin?"Todavía no hay grupos. Cree el primero para poder presentar.":"Todavía no tiene un grupo en esta reflexión."}</p>`}
     ${admin?`<button class="ghost chico" data-a="crear" data-r="${r.id}">+ Crear grupo</button>`:""}</div></article>`}).join("")
-    :'<p class="vacio">Todavía no tiene reflexiones asignadas. Pídale al administrador que le asigne una a esta cuenta; aparecerá aquí sola.</p>';
+    :'<p class="vacio">Todavía no tiene reflexiones asignadas. Pídale al administrador que le asigne una a esta cuenta; aparecerá aquí sola.</p>');
   L.forEach(r=>lista(r.id).forEach(([s])=>{seguir(r.id,s);vivo(r.id+"/"+s)}));
 }
 $("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const {a,r,s,k}=b.dataset,ref=r&&N.refl(r),g=s&&infos[r][s];
   if(a==="enviar")N.enviar(ref.titulo+" · "+g.nombre,N.urlP(r,s));
   if(a==="qr"){abrir(`<h2>${esc(g.nombre)}</h2><p class="small" style="margin-bottom:12px">QR para los participantes de «${esc(ref.titulo)}».</p><div class="qr"></div><div class="pie"><button class="ghost" data-x>Cerrar</button></div>`);N.qr(dlg.querySelector(".qr"),N.urlP(r,s),ref.titulo+" - "+g.nombre)}
   if(a==="crear")formGrupo(r);if(a==="editar")formGrupo(r,s);
-  if(a==="persona")formPersona(k);
+  if(a==="persona")formPersona(k);if(a==="duplicar")duplicar(ref);if(a==="borrar")borrar(ref);
 };
 function abrir(h){dlg.innerHTML=h;dlg.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>dlg.close());if(!dlg.open)dlg.showModal()}
 const seguro=(b,f)=>b.onclick=()=>{if(b.dataset.c)return f();b.dataset.c=1;b.textContent="¿Seguro? Toque otra vez"};
@@ -142,6 +154,16 @@ function formGrupo(r,s){const g=s?infos[r][s]:null;
     Object.entries(accesos).forEach(([k,p])=>{if((((p.refl||{})[r]||{}).salas||{})[s])u[`accesos/${k}/refl/${r}/salas/${s}`]=null});
     db.ref().update(u).then(()=>{dlg.close();N.aviso("Grupo eliminado")}).catch(falla)});
 }
+async function duplicar(r){try{const id=N.idNuevo(r.titulo),{id:_,creada:__,...d}=r,n=(await db.ref("notas/"+r.id).once("value")).val();
+  await db.ref().update({["creadas/"+id]:{...d,titulo:r.titulo+" (copia)",creado:Date.now()},["notas/"+id]:n});N.aviso("Copia creada")}catch(e){falla(e)}}
+function borrar(r){abrir(`<h2>Eliminar «${esc(r.titulo)}»</h2><p>Se borran la reflexión, sus grupos y sus links. Los presentadores dejarán de verla. No se puede deshacer.</p><div class="pie"><button class="ghost" data-x>Cancelar</button><button class="rojo" id="bs">Eliminar</button></div>`);
+  $("bs").onclick=()=>{const u={["creadas/"+r.id]:null,["notas/"+r.id]:null,["refl/"+r.id]:null};Object.entries(accesos).forEach(([k,p])=>{if((p.refl||{})[r.id])u[`accesos/${k}/refl/${r.id}`]=null});
+    db.ref().update(u).then(()=>{dlg.close();N.aviso("Reflexión eliminada")}).catch(falla)}}
+function pintarSitio(){if($("fs"))return;let img=sitio.imagen||"fondo:mar";
+  $("vista").innerHTML=`<form id="fs" style="max-width:560px"><p>Así se presenta la página antes de entrar. La ve cualquier persona que abra el link.</p><img id="fi" src="${N.imagen(img)}" alt="" style="width:100%;aspect-ratio:9/5;object-fit:cover;border-radius:20px;margin:16px 0 12px;display:block"><div id="fsel"></div>
+    <label for="ft" style="display:block;font-weight:700;margin:18px 0 6px">Título</label><input type="text" id="ft" maxlength="60" placeholder="Reflexiones interactivas" value="${esc(sitio.titulo)}"><label for="fx" style="display:block;font-weight:700;margin:16px 0 6px">Texto (opcional)</label><textarea id="fx" maxlength="240">${esc(sitio.texto)}</textarea><button style="margin-top:16px">Guardar cambios</button></form>`;
+  N.selector($("fsel"),img,v=>{img=v;$("fi").src=N.imagen(v)});
+  $("fs").onsubmit=e=>{e.preventDefault();db.ref("sitio").set({imagen:img,titulo:$("ft").value.trim(),texto:$("fx").value.trim()}).then(()=>N.aviso("Página de inicio actualizada")).catch(falla)}}
 function pintarPersonas(){
   const P=Object.entries(accesos).sort((a,b)=>a[1].email.localeCompare(b[1].email));
   $("vista").innerHTML=`<div class="barra"><p>Cada persona ve solo las reflexiones y los grupos que usted le asigne.</p><button class="chico" data-a="persona" data-k="">+ Agregar presentador</button></div>`+

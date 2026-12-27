@@ -10,9 +10,12 @@
 - `catalogo.js`: lista de reflexiones.
 - Una carpeta por reflexión (`153/`): `index.html` (celulares), `guion.js` (panel), `versiculos.js`, `opciones.js`, `portada.svg`.
 
-## Agregar una reflexión
+## Crear reflexiones sin código
+En el panel central, «+ Crear reflexión» (`crear.html`). Los bloques están en `bloques.js` y la página de los celulares en `r/`. La imagen de inicio se cambia en «Apariencia».
+
+## Agregar una reflexión con código propio (como la 153)
 1. Suba su carpeta con esos cinco archivos.
 2. Agregue su bloque en `catalogo.js`.
 3. En el panel central, cree sus grupos y asigne presentadores.
 
-No hace falta cambiar las reglas ni los datos existentes. No cambie el `id` de una reflexión que ya tenga grupos.
+No cambie el `id` de una reflexión que ya tenga grupos.

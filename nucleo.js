@@ -8,17 +8,27 @@ const N=window.N={
   esc:t=>String(t==null?"":t).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),
   clave:e=>String(e||"").toLowerCase().replace(/\./g,","),
   valido:x=>ID.test(x||""),
+  idNuevo:t=>{const b=N.slug(t||"")||"reflexion";let s=b,i=2;while(N.refl(s)||["r","fondos"].includes(s))s=b+"-"+i++;return s},
   slug:t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"").slice(0,20).replace(/-$/,""),
   refl:id=>window.REFLEXIONES.find(r=>r.id===id),
   estado:(r,s)=>`refl/${r}/salas/${s}`, con:(r,s)=>`refl/${r}/conectados/${s}`, info:r=>`refl/${r}/info`,
-  urlP:(r,s)=>`${BASE}${r}/?sala=${s}`,
+  urlP:(r,s)=>(N.refl(r)||{}).creada?`${BASE}r/?id=${r}&sala=${s}`:`${BASE}${r}/?sala=${s}`,
   urlA:(r,s)=>`${BASE}presentador.html?r=${r}&sala=${s}`,
-  cargar:src=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src=src+"?v=1";s.onload=ok;s.onerror=()=>mal(new Error("No se pudo cargar "+src));document.head.appendChild(s)}),
+  cargar:src=>new Promise((ok,mal)=>{const s=document.createElement("script");s.src=src+"?v=2";s.onload=ok;s.onerror=()=>mal(new Error("No se pudo cargar "+src));document.head.appendChild(s)}),
   // ¿Puede guiar este grupo? a = {todas, salas}
   puede:(a,s)=>!!a&&(a.todas===true||!!(a.salas&&a.salas[s]===true)),
   iniciar(){firebase.initializeApp(window.FIREBASE_CONFIG);N.auth=firebase.auth();N.db=firebase.database();return N},
   entrar(aviso){const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});
     N.auth.signInWithPopup(p).catch(e=>{if(!/popup-closed|cancelled-popup/.test(e.code||""))aviso("No se pudo entrar. Si abrió este link desde WhatsApp u otra app, ábralo en Chrome o Safari. ("+(e.code||e.message)+")")})},
+  // Imágenes: un fondo incluido ("fondo:mar") o una foto subida (data:image/jpeg)
+  FONDOS:["mar","amanecer","monte","campo","noche"],
+  imagen:(v,base)=>/^data:image\/jpeg;base64,/.test(v||"")?v:(base||"")+"fondos/"+(N.FONDOS.includes(String(v||"").slice(6))?v.slice(6):"mar")+".svg",
+  achicar:f=>new Promise((ok,mal)=>{const u=URL.createObjectURL(f),i=new Image();i.onerror=()=>{URL.revokeObjectURL(u);mal(new Error("Ese archivo no se pudo leer. Pruebe con una foto JPG o PNG."))};
+    i.onload=()=>{let lado=1200,q=.82,s;do{const k=Math.min(1,lado/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);s=c.toDataURL("image/jpeg",q);lado*=.85;q=Math.max(.6,q-.06)}while(s.length>260000&&lado>300);URL.revokeObjectURL(u);ok(s)};i.src=u}),
+  elegirFoto:()=>new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=async()=>{if(!i.files[0])return;try{ok(await N.achicar(i.files[0]))}catch(e){N.aviso(e.message)}};i.click()}),
+  // Selector de imagen: fondos incluidos + foto propia
+  selector(caja,valor,cambia){caja.className="fondos";const pinta=()=>{const foto=/^data:/.test(valor||"");caja.innerHTML=N.FONDOS.map(f=>`<button type="button" class="fondo" data-f="fondo:${f}" aria-label="Fondo ${f}" aria-pressed="${!foto&&(valor||"fondo:mar")==="fondo:"+f}"><img src="fondos/${f}.svg" alt=""></button>`).join("")+(foto?`<button type="button" class="fondo" aria-label="Su foto" aria-pressed="true"><img src="${valor}" alt=""></button>`:"")+`<button type="button" class="ghost chico" data-foto>${foto?"Cambiar foto":"Subir una foto"}</button>`};
+    pinta();caja.onclick=async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.f)valor=b.dataset.f;else if("foto" in b.dataset)valor=await N.elegirFoto();else return;pinta();cambia(valor)}},
   async copiar(t){try{await navigator.clipboard.writeText(t);N.aviso("Link copiado")}catch(e){prompt("Copie el link:",t)}},
   async enviar(titulo,url){if(navigator.share){try{await navigator.share({title:titulo,text:titulo,url});return}catch(e){if(e.name==="AbortError")return}}N.copiar(url)},
   aviso(t){let a=N.$("aviso");if(!a){a=document.createElement("div");a.id="aviso";a.setAttribute("role","status")}

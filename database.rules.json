@@ -31,7 +31,37 @@
               ".validate": "newData.isBoolean()"
             }
           }
+        },
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'",
+        "votos": {
+          "$s": {
+            ".read": true,
+            ".write": "auth != null && auth.token.email_verified === true && (auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com' || root.child('accesos').child(auth.token.email.toLowerCase().replace('.', ',')).child('refl').child($r).child('todas').val() === true || root.child('accesos').child(auth.token.email.toLowerCase().replace('.', ',')).child('refl').child($r).child('salas').child($s).val() === true)",
+            "$k": {
+              "$id": {
+                ".write": "newData.exists() && root.child('refl').child($r).child('info').child($s).exists()",
+                ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 20"
+              }
+            }
+          }
         }
+      }
+    },
+    "sitio": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'"
+    },
+    "creadas": {
+      ".read": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'",
+      ".write": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'",
+      "$r": {
+        ".read": true
+      }
+    },
+    "notas": {
+      "$r": {
+        ".read": "auth != null && auth.token.email_verified === true && (auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com' || root.child('accesos').child(auth.token.email.toLowerCase().replace('.', ',')).child('refl').child($r).exists())",
+        ".write": "auth != null && auth.token.email_verified === true && auth.token.email.toLowerCase() === 'adminheraldoabdi@gmail.com'"
       }
     }
   }
