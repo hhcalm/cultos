@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toda la noche sin pescar</title>
+<meta name="claude:search" content="Experiencia interactiva para celular que acompaña una reflexión devocional sobre Juan 21. Incluye un minijuego de pesca nocturna donde la red sale vacía hasta recibir guía, un momento para soltar piedras de la barca y un árbol que crece al tocar fortalezas, todo con botones y sin escribir. Estilo de mar nocturno que amanece, avanzando paso a paso.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1a2e;--deep:#081322;--ink:#eef3f8;--soft:#b7c6d8;--sea:#12355b;--dawn:#f2a65a;--leaf:#4fb47d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.1;margin:0 0 12px}
+h1{font-size:clamp(32px,9vw,46px)}h2{font-size:clamp(26px,7vw,36px)}
+p{margin:0 0 14px}
+button{font:700 17px/1 "Nunito Sans",sans-serif;min-height:52px;padding:0 22px;border-radius:14px;border:0;background:var(--dawn);color:#2a1606;cursor:pointer;width:100%}
+button.ghost{background:transparent;color:var(--ink);border:2px solid #ffffff40}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
+textarea,input{font:16px/1.45 "Nunito Sans",sans-serif;width:100%;padding:14px;border-radius:14px;border:2px solid #ffffff30;background:var(--deep);color:var(--ink)}
+textarea{min-height:110px;resize:vertical}
+.wrap{max-width:560px;margin:0 auto;padding:16px 18px 40px}
+.step{display:none}.step.on{display:block;animation:in .5s ease}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.small{font-size:14px;color:var(--soft)}
+.ref{font-size:14px;color:var(--dawn);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0 14px}
+.dots{display:flex;gap:6px}.dots i{width:9px;height:9px;border-radius:50%;background:#ffffff30}.dots i.on{background:var(--dawn)}
+</style>
+<div class="wrap">
+<div class="top"><span></span><div class="dots" id="dots"></div></div>
+
+<!-- 0 · Inicio -->
+<style>
+.hero{border-radius:22px;overflow:hidden;margin:0 0 20px;background:linear-gradient(#0e2442,#0b1a2e)}
+.hero svg{display:block;width:100%;height:auto}
+</style>
+<section class="step on" data-step="0">
+  <div class="hero"><svg viewBox="0 0 360 200" aria-hidden="true">
+    <circle cx="290" cy="50" r="18" fill="#f4f1e6"/><circle cx="298" cy="44" r="16" fill="#0e2442"/>
+    <g fill="#fff" opacity=".7"><circle cx="40" cy="30" r="1.4"/><circle cx="95" cy="60" r="1"/><circle cx="160" cy="25" r="1.3"/><circle cx="220" cy="70" r="1"/><circle cx="330" cy="100" r="1.2"/><circle cx="20" cy="90" r="1"/></g>
+    <rect y="130" width="360" height="70" fill="#12355b"/>
+    <path d="M0 132q30-6 60 0t60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#2c5a88" stroke-width="2"/>
+    <path d="M140 118h90l-14 18h-62z" fill="#6b4a2e"/><path d="M184 118V72l28 40z" fill="#d9d2c3"/><line x1="184" y1="118" x2="184" y2="66" stroke="#4a321d" stroke-width="3"/>
+  </svg></div>
+  <h1>Toda la noche sin pescar</h1>
+  <p class="ref">Juan 21</p>
+  <button id="start">Comenzar</button>
+</section>
+
+<!-- 1 · Juego -->
+<style>
+.scene{position:relative;border-radius:22px;overflow:hidden;margin:0 0 14px;touch-action:manipulation}
+.scene svg{display:block;width:100%;height:auto}
+#sky2,#sun{opacity:0;transition:opacity 2.5s}.dawn #sky2,.dawn #sun{opacity:1}.dawn #moon{opacity:0;transition:opacity 2s}
+.net{transition:transform .6s ease-in-out}.net.down{transform:translateY(62px)}
+.fish{opacity:0;transition:opacity .4s}.full .fish{opacity:1}
+.hud{position:absolute;inset:14px 12px auto;display:flex;justify-content:flex-end;font-weight:700;font-size:15px}
+.hud span{background:#00000055;padding:6px 12px;border-radius:99px}
+.msg{min-height:56px;font-size:18px;text-align:center;margin:4px 0 14px}
+.guide{display:none;background:#f2a65a22;border:2px solid var(--dawn);border-radius:16px;padding:14px 16px;margin:0 0 14px}
+.guide.on{display:block;animation:in .5s}
+#cast{position:absolute;left:10px;top:10px;width:46%;min-height:50px;font-size:16px;box-shadow:0 4px 14px #0007}
+#other{position:absolute;right:0;bottom:0;width:38%;height:48%;background:transparent;min-height:0;padding:0;border-radius:0}
+#other:focus-visible{outline-offset:-3px}
+</style>
+<section class="step" data-step="1">
+  <h2>Lance la red</h2>
+  <p class="small">Toque el botón para echar la red al mar.</p>
+  <div class="scene" id="scene"><svg viewBox="0 0 360 260" aria-label="Barca de pesca en el mar de noche">
+    <defs>
+      <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07111f"/><stop offset="1" stop-color="#14325a"/></linearGradient>
+      <linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f7d"/><stop offset=".6" stop-color="#e9906a"/><stop offset="1" stop-color="#f7c77d"/></linearGradient>
+      <clipPath id="water"><rect y="150" width="360" height="110"/></clipPath>
+    </defs>
+    <rect width="360" height="160" fill="url(#g1)"/>
+    <rect id="sky2" width="360" height="160" fill="url(#g2)"/>
+    <circle id="sun" cx="300" cy="158" r="26" fill="#ffd98a"/>
+    <g id="moon"><circle cx="232" cy="52" r="15" fill="#f4f1e6"/><circle cx="239" cy="47" r="13" fill="#07111f"/></g>
+    <path d="M300 150h60v-8q-20-10-40-4z" fill="#2a2418"/>
+    <rect y="150" width="360" height="110" fill="#12355b"/>
+    <g clip-path="url(#water)">
+      <g class="net" id="netL" transform-origin="0 0"><line x1="105" y1="70" x2="105" y2="160" stroke="#c9b28a" stroke-width="1.5"/>
+        <path d="M75 160q30 44 60 0" fill="#c9b28a22" stroke="#c9b28a" stroke-width="2"/>
+        <path d="M85 165l40 0M82 172l46 0M88 180l34 0M95 160v28M105 160v32M115 160v28" stroke="#c9b28a88" stroke-width="1"/></g>
+      <g class="net" id="netR"><line x1="255" y1="70" x2="255" y2="160" stroke="#c9b28a" stroke-width="1.5"/>
+        <path d="M225 160q30 44 60 0" fill="#c9b28a22" stroke="#c9b28a" stroke-width="2"/>
+        <path d="M235 165l40 0M232 172l46 0M238 180l34 0M245 160v28M255 160v32M265 160v28" stroke="#c9b28a88" stroke-width="1"/>
+        <g class="fish" fill="#d6e4ee"><path d="M236 168q8-6 16 0q-8 6-16 0l-5-4v8z"/><path d="M252 176q8-6 16 0q-8 6-16 0l-5-4v8z"/><path d="M240 184q8-6 16 0q-8 6-16 0l-5-4v8z"/><path d="M258 166q8-6 16 0q-8 6-16 0l-5-4v8z"/><path d="M262 182q7-5 14 0q-7 5-14 0l-4-3v6z"/></g></g>
+    </g>
+    <path d="M0 152q30-6 60 0t60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#2c5a88" stroke-width="2"/>
+    <path d="M120 138h120l-18 22h-84z" fill="#6b4a2e"/><path d="M180 138V82l34 50z" fill="#d9d2c3"/><line x1="180" y1="138" x2="180" y2="74" stroke="#4a321d" stroke-width="3"/>
+  </svg>
+  <div class="hud"><span id="fishN">0 peces</span></div>
+  <button id="cast">Lanzar la red</button>
+  <button id="other" aria-label="Otro lado de la barca"></button></div>
+  <p class="msg" id="msg" aria-live="polite">La noche está tranquila…</p>
+  <div class="guide" id="guide">«Echad la red a la derecha de la barca y hallaréis.»<br><span class="ref">Juan 21:6 · Reina-Valera 1995</span></div>
+  <button id="next1" style="display:none">Continuar</button>
+</section>
+
+<!-- 2 · Pregunta -->
+<style>
+.big{font-family:Lora,Georgia,serif;font-size:clamp(26px,7.5vw,38px);line-height:1.15;margin:8px 0 22px}
+.big em{font-style:normal;color:var(--dawn)}
+.card{background:var(--deep);border-radius:18px;padding:18px;margin:0 0 18px}
+</style>
+<section class="step" data-step="2">
+  <p class="big">La red era buena.<br><em>Solo faltaba echarla en otro lado.</em></p>
+  <div class="card">
+    <p><strong>Piense en silencio:</strong></p>
+    <p>¿Qué alumno lleva toda la noche pescando sin resultados?</p>
+    <p style="margin:0">¿Qué podemos probar distinto con él?</p>
+  </div>
+  <p class="small">Espere aquí mientras escucha la reflexión.</p>
+  <button id="next2">Continuar</button>
+</section>
+
+<!-- 3 · Lo que queda atrás -->
+<style>
+.boatbox{border-radius:22px;overflow:hidden;margin:0 0 12px;background:#0e2442}
+.boatbox svg{display:block;width:100%;height:auto}
+#boat{transition:transform .6s ease}
+.stone{transition:transform 1.4s ease-in,opacity 1.4s}.drop .stone{transform:translateY(140px);opacity:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.chip{width:auto;min-height:46px;padding:0 16px;border-radius:99px;background:var(--deep);color:var(--ink);border:2px solid #ffffff30;font-weight:600;font-size:15px}
+.chip.sel{background:#8a94a3;color:#10161f;border-color:#8a94a3}
+.chip.grow.sel{background:var(--leaf);border-color:var(--leaf);color:#06210f}
+.after{display:none}.after.on{display:block;animation:in .6s}
+</style>
+<section class="step" data-step="3">
+  <h2>Lo que queda atrás</h2>
+  <p>Toque lo que le pesó este año. Cada cosa se vuelve una piedra en su barca.</p>
+  <div class="boatbox"><svg viewBox="0 0 360 190" aria-label="Barca con piedras">
+    <rect y="120" width="360" height="70" fill="#12355b"/>
+    <g id="boat"><path d="M110 100h140l-20 26h-100z" fill="#6b4a2e"/><line x1="180" y1="100" x2="180" y2="40" stroke="#4a321d" stroke-width="3"/><path d="M180 100V48l30 46z" fill="#d9d2c3"/><g id="stones"></g></g>
+    <path d="M0 122q30-6 60 0t60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#2c5a88" stroke-width="2"/>
+  </svg></div>
+  <div class="chips" id="burdens"></div>
+  <p class="small">Solo usted lo ve. No se guarda ni se envía.</p>
+  <button id="let" disabled>Soltar al mar</button>
+  <div class="after" id="after">
+    <p class="ref" style="margin-top:22px">«Olvidando ciertamente lo que queda atrás…» Filipenses 3:13 · Reina-Valera 1995</p>
+    <p class="small">Jesús no le recordó a Pedro sus negaciones: le dio una misión.</p>
+    <button id="next3">Continuar</button>
+  </div>
+</section>
+
+<!-- 4 · Semillas -->
+<section class="step" data-step="4">
+  <h2>Semillas</h2>
+  <p><strong>Ahora mire hacia adelante.</strong> ¿Qué necesita para avanzar? Toque las semillas que quiera plantar.</p>
+  <div class="chips" id="seeds"></div>
+  <button id="nextS" disabled>Plantar en mi árbol</button>
+</section>
+
+<!-- 5 · Árbol -->
+<style>
+.tree{border-radius:22px;overflow:hidden;margin:0 0 14px}
+.tree svg{display:block;width:100%;height:auto}
+.lf{transform-box:fill-box;transform-origin:0 50%}.lf.new{animation:pop .8s cubic-bezier(.3,1.6,.5,1)}
+#canopy circle,#tglowE{transition:r .6s ease,opacity .6s ease}
+@keyframes pop{from{transform:scale(0)}}
+.add{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:0 0 14px}
+.add button{width:auto}
+#list{list-style:none;padding:0;margin:0 0 18px}
+#list li{background:var(--deep);border-left:4px solid var(--leaf);border-radius:10px;padding:10px 14px;margin:0 0 8px}
+</style>
+<section class="step" data-step="5">
+  <h2>Mi árbol</h2>
+  <p>Sus semillas ya brotaron. Ahora toque las fortalezas que ve en sus alumnos y mire crecer el árbol.</p>
+  <div class="tree"><svg id="treeSvg" viewBox="0 0 300 280" aria-label="Árbol con sus hojas">
+    <defs>
+      <linearGradient id="tsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b3a66"/><stop offset=".55" stop-color="#5b5f8f"/><stop offset=".85" stop-color="#e99a6c"/><stop offset="1" stop-color="#f5c27e"/></linearGradient>
+      <radialGradient id="tsun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe2a3"/><stop offset=".5" stop-color="#ffd27f" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="tglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#7dd39c" stop-opacity=".3"/><stop offset="1" stop-color="#7dd39c" stop-opacity="0"/></radialGradient>
+      <linearGradient id="tbark" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5a3c22"/><stop offset=".5" stop-color="#8a6240"/><stop offset="1" stop-color="#4b3019"/></linearGradient>
+      <linearGradient id="lg0" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5cc489"/><stop offset="1" stop-color="#3f9d68"/></linearGradient>
+      <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7dd39c"/><stop offset="1" stop-color="#4fb47d"/></linearGradient>
+      <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4aa874"/><stop offset="1" stop-color="#2f7f55"/></linearGradient>
+      <linearGradient id="lg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9be0b0"/><stop offset="1" stop-color="#62bd86"/></linearGradient>
+    </defs>
+    <rect width="300" height="280" fill="url(#tsky)"/>
+    <circle cx="232" cy="236" r="70" fill="url(#tsun)"/>
+    <ellipse id="tglowE" cx="150" cy="110" rx="125" ry="95" fill="url(#tglow)" opacity="0"/>
+    <g id="canopy" fill="#3f9d68" opacity="0"></g>
+    <path d="M0 236Q75 222 150 230T300 228V280H0Z" fill="#2c5a3a"/>
+    <path d="M0 248Q90 238 170 246T300 244V280H0Z" fill="#1f4429"/>
+    <g stroke="#4f8f5f" stroke-width="1.4" stroke-linecap="round" fill="none" opacity=".8"><path d="M18 240q3 -7 1 -11"/><path d="M34 244q-3 -7 -1 -11"/><path d="M52 248q3 -7 1 -11"/><path d="M88 240q-3 -7 -1 -11"/><path d="M240 244q3 -7 1 -11"/><path d="M262 248q-3 -7 -1 -11"/><path d="M282 240q3 -7 1 -11"/><path d="M120 244q-3 -7 -1 -11"/><path d="M200 248q3 -7 1 -11"/></g>
+    <path d="M130 246C138 226 140 210 141 194C142 172 143 150 146 120Q150 104 154 120C157 150 158 172 159 194C160 212 163 230 172 246Z" fill="url(#tbark)"/>
+    <path d="M132 246q-14 2 -22 6M170 246q14 2 22 7M150 246v8" stroke="#5a3c22" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <path d="M147 160c1 18-1 40 1 70" stroke="#3e2714" stroke-width="1.2" fill="none" opacity=".6"/>
+    <g id="branches" fill="url(#tbark)"></g>
+    <g id="leaves"></g>
+    <g id="flowers" fill="#fff3d6"></g>
+  </svg></div>
+  <div class="chips" id="strengths"></div>
+  <ul id="list"></ul>
+  <p class="small">Al terminar, cada profesor puede leer en voz alta una de sus hojas.</p>
+  <button id="next4">Terminar</button>
+</section>
+
+<!-- 6 · Cierre -->
+<section class="step" data-step="6">
+  <p class="big">«…olvidando ciertamente lo que queda atrás y extendiéndome a lo que está delante, <em>prosigo a la meta.</em>»</p>
+  <p class="ref">Filipenses 3:13-14 · Reina-Valera 1995</p>
+  <p class="small">Y a Pedro, Jesús le dijo: «Sígueme» (Juan 21:19).</p>
+  <div class="card"><p style="margin:0">Jesús vio en Pedro lo que podía llegar a ser, y así nos ve también a nosotros. Sigamos avanzando hacia esa mejor versión que Dios ve en nosotros.</p></div>
+  <button class="ghost" id="back">Ver mi árbol otra vez</button>
+</section>
+</div>
+
+<!-- Versículo enviado por el presentador -->
+<style>
+#verse{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:24px;background:#071120ee;backdrop-filter:blur(4px)}
+#verse.on{display:flex;animation:in .5s ease}
+#verse .vcard{max-width:520px;width:100%;max-height:88vh;overflow-y:auto;background:var(--deep);border:2px solid var(--dawn);border-radius:22px;padding:24px 22px}
+#verse .vref{color:var(--dawn);font-weight:700;font-size:15px;margin:0 0 10px}
+#verse .vtxt{font-family:Lora,Georgia,serif;font-size:clamp(19px,5.2vw,26px);line-height:1.35;margin:0 0 14px;white-space:pre-line}
+#verse .vhl{background:#f2a65a33;color:#ffd9a8;border-radius:6px;padding:0 3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#verse .vnum{font-family:"Nunito Sans",sans-serif;font-weight:800;color:var(--dawn);font-size:.8em}
+#verse .vtxt.long{font-size:clamp(16px,4.3vw,20px);line-height:1.3}
+#verse .vsrc{font-size:13px;color:var(--soft);margin:0}
+</style>
+<div id="verse" role="dialog" aria-live="polite" aria-label="Versículo"><div class="vcard"><p class="vref" id="vref"></p><p class="vtxt" id="vtxt"></p><p class="vsrc" id="vsrc">Reina-Valera 1995</p></div></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="../firebase-config.js?v=1"></script>
+<script src="versiculos.js?v=1"></script>
+<script src="opciones.js?v=1"></script>
+<script>
+{
+const $=i=>document.getElementById(i);
+const WAIT=30000, N=7, empty=["Nada…","Vacía otra vez","Ni un pez","Siga intentando…","Nada. Las manos cansadas","Otra vez la red vacía","Toda la noche… y nada","Ni uno solo"];
+let TIM=[];const later=(f,ms)=>{const id=setTimeout(f,ms);TIM.push(id);return id},every=(f,ms)=>{const id=setInterval(f,ms);TIM.push(id);return id};
+const FRESH=()=>({step:0,casts:0,phase:"idle",left:30,burd:[],released:false,seeds:[],str:[],leaves:[]});
+let S=FRESH(), busy=false, tick=null, fresh=-1;
+
+function save(){window.claude?.hot?.snapshot(()=>S)}
+function go(n){S.step=n;save();render();scrollTo(0,0)}
+
+function render(){
+  document.querySelectorAll(".step").forEach(s=>s.classList.toggle("on",+s.dataset.step===S.step));
+  $("dots").innerHTML=Array.from({length:N},(_,i)=>`<i class="${i<=S.step?"on":""}"></i>`).join("");
+  const sc=$("scene"), full=S.phase==="full";
+  sc.classList.toggle("dawn",full);sc.classList.toggle("full",full);
+  $("fishN").textContent=(full?153:0)+" peces";
+  $("guide").classList.toggle("on",full);
+  $("cast").style.display=full?"none":"";
+  $("other").style.display=full?"none":"";
+  $("next1").style.display=full?"":"none";
+  if(full)$("msg").textContent="¡153 peces! La red no se rompió (Juan 21:11).";
+  render3();
+  drawTree();
+  gate();
+}
+const NEXT={start:1,next1:2,next2:3,next3:4,nextS:5,next4:6};
+function gate(){
+  for(const [id,n] of Object.entries(NEXT)){
+    const b=$(id);if(!b.dataset.t)b.dataset.t=b.textContent;
+    const wait=n>allow;b.textContent=wait?"Espere la indicación…":b.dataset.t;
+    if(wait)b.disabled=true;else if(id!=="nextS")b.disabled=false;
+  }
+  if(allow>=5)$("nextS").disabled=!S.seeds.length;
+  const follow=live||VISTA!==null;
+  $("back").style.display=follow?"none":"";
+  if(follow&&allow<5)$("nextS").textContent="Sus semillas se plantarán al avanzar";
+}
+
+
+function tryGo(n){if(n<=allow)go(n)}
+$("start").onclick=()=>tryGo(1);
+$("cast").onclick=()=>{
+  if(busy)return;busy=true;
+  S.phase="fishing";if(!S.t0)S.t0=Date.now();
+  S.casts++;save();
+  const n=$("netL");n.classList.add("down");$("msg").textContent="Lanzando…";$("cast").disabled=true;
+  later(()=>n.classList.remove("down"),1000);
+  later(()=>{busy=false;$("cast").disabled=false;$("msg").textContent=empty[(S.casts-1)%empty.length];},1700);
+};
+$("other").onclick=()=>{
+  if(busy||S.phase==="full"||!canRight())return;busy=true;$("cast").disabled=true;const n=$("netR");n.classList.add("down");$("msg").textContent="La red se pone pesada…";
+  later(()=>{S.phase="full";save();$("scene").classList.add("full","dawn");n.classList.remove("down");
+    let c=0;const t=every(()=>{c=Math.min(153,c+7);$("fishN").textContent=c+" peces";if(c>=153){clearInterval(t);render()}},40)},1300);
+};
+$("next1").onclick=()=>tryGo(2);
+$("next2").onclick=()=>tryGo(3);
+
+const BURD=(window.OPCIONES||{}).piedras||["Una clase que quiero mejorar","Un alumno que me costó alcanzar","Un curso desafiante","El tiempo que no alcanzó","El cansancio del año","Una meta que sigue pendiente","Una relación por sanar","Un año que se hizo cuesta arriba"];
+const SEED=(window.OPCIONES||{}).semillas||["Trabajar en equipo","Pedir ayuda","Conocer mejor a mis alumnos","Probar nuevas estrategias","Orar por mis alumnos","Celebrar logros pequeños","Más paciencia","Escuchar más"];
+const STR=(window.OPCIONES||{}).fortalezas||["Perseverancia","Creatividad","Compañerismo","Respeto","Alegría","Esfuerzo","Curiosidad","Fe","Solidaridad","Responsabilidad"];
+function chips(id,list,sel,cls,fn){
+  const box=$(id);box.textContent="";
+  list.forEach((t,i)=>{const b=document.createElement("button");b.className="chip "+cls+(sel.includes(i)?" sel":"");b.textContent=t;b.setAttribute("aria-pressed",sel.includes(i));b.onclick=()=>fn(i);box.appendChild(b)});
+}
+function toggle(a,i){const k=a.indexOf(i);k<0?a.push(i):a.splice(k,1)}
+function drawStones(){
+  const n=S.burd.length;
+  $("stones").innerHTML=S.burd.map((_,k)=>`<ellipse class="stone" cx="${132+(k%4)*26}" cy="${92-Math.floor(k/4)*12}" rx="11" ry="8" fill="${["#7d8794","#9aa3ad","#6a737e"][k%3]}"/>`).join("");
+  $("boat").style.transform=`translateY(${S.released?0:Math.min(n,8)*3}px)`;
+}
+function render3(){
+  chips("burdens",BURD,S.burd,"",i=>{if(S.released)return;toggle(S.burd,i);save();render3()});
+  chips("seeds",SEED,S.seeds,"grow",i=>{toggle(S.seeds,i);save();render3()});
+  $("let").disabled=!S.burd.length;$("let").style.display=S.released?"none":"";
+  $("burdens").style.display=S.released?"none":"";
+  $("after").classList.toggle("on",S.released);
+  $("nextS").disabled=!S.seeds.length||5>allow;
+  if(!$("stones").parentNode.parentNode.classList.contains("drop"))drawStones();
+  gate();
+}
+$("let").onclick=()=>{
+  const svg=$("stones").closest("svg");svg.classList.add("drop");$("let").disabled=true;
+  later(()=>{$("boat").style.transform="translateY(0)"},700);
+  later(()=>{S.burd=[];S.released=true;svg.classList.remove("drop");save();drawStones();render3()},1600);
+};
+$("next3").onclick=()=>tryGo(4);
+$("nextS").onclick=()=>{if(5>allow||!S.seeds.length)return;fresh=0;go(5)};
+
+const BR=[[150,170,120,140,78,118,9,3],[150,170,182,138,226,116,9,3],[150,150,146,110,150,54,9,3],[148,196,112,186,70,168,6,2],[152,192,190,182,232,164,6,2],[108,134,92,108,92,76,4,1.6],[194,132,210,106,210,74,4,1.6],[150,104,128,86,112,64,3.5,1.4],[150,100,172,84,190,62,3.5,1.4]];
+const BP=(b,t)=>{const u=1-t;return[u*u*b[0]+2*u*t*b[2]+t*t*b[4],u*u*b[1]+2*u*t*b[3]+t*t*b[5]]};
+const BD=(b,t)=>{const u=1-t;return[2*u*(b[2]-b[0])+2*t*(b[4]-b[2]),2*u*(b[3]-b[1])+2*t*(b[5]-b[3])]};
+function branchPath(b){const L=[],R=[];for(let i=0;i<=12;i++){const t=i/12,[x,y]=BP(b,t),[dx,dy]=BD(b,t),n=Math.hypot(dx,dy)||1,w=(b[6]+(b[7]-b[6])*t)/2;L.push([x-dy/n*w,y+dx/n*w]);R.push([x+dy/n*w,y-dx/n*w])}
+  const f=p=>p.map(v=>v.toFixed(1)).join(" ");return "M"+L.map(f).join("L")+"L"+R.reverse().map(f).join("L")+"Z"}
+$("branches").innerHTML=BR.map(b=>`<path d="${branchPath(b)}"/><circle cx="${b[0]}" cy="${b[1]}" r="${b[6]/2}"/><circle cx="${b[4]}" cy="${b[5]}" r="${b[7]/2}"/>`).join("");
+const SLOTS=[];
+[.98,.62,.82,.45,.72,.9].forEach((t,k)=>BR.forEach((b,j)=>{
+  const [x,y]=BP(b,t),[dx,dy]=BD(b,t),ang=Math.atan2(dy,dx)*180/Math.PI,side=(k+j)%2?1:-1;
+  SLOTS.push({x,y,a:t>.95?ang:ang+side*(48+((j*7+k*11)%18)),s:(.85+((j*13+k*5)%7)/20)*1.75});
+}));
+function drawTree(){
+  S.leaves=[...S.seeds.map(i=>SEED[i]),...S.str.map(i=>STR[i])];
+  chips("strengths",STR,S.str,"grow",i=>{const had=S.str.includes(i);toggle(S.str,i);if(!had)fresh=S.seeds.length+S.str.length-1;save();drawTree()});
+  const n=S.leaves.length,ns=S.seeds.length,fill=Math.min(1,n/16);
+  $("leaves").innerHTML=S.leaves.map((_,i)=>{const s=SLOTS[i%SLOTS.length],c2=["#3f9d68","#4fb47d","#2f7f55","#62bd86"][i%4];
+    return `<g transform="translate(${s.x.toFixed(1)} ${s.y.toFixed(1)}) rotate(${s.a.toFixed(0)}) scale(${s.s.toFixed(2)})"><g class="lf${i===fresh?" new":""}"><path d="M0 0C6-9 18-10 26 0C18 10 6 9 0 0Z" fill="url(#lg${i%4})"/><path d="M1 0H23" stroke="${c2}" stroke-width=".9" opacity=".7"/>${i<ns?'<circle cx="27" cy="0" r="3.2" fill="#f2a65a"/>':""}</g></g>`}).join("");
+  $("canopy").setAttribute("opacity",(.55*fill).toFixed(2));
+  $("tglowE").setAttribute("opacity",fill.toFixed(2));
+  $("canopy").innerHTML=n?[[150,70,58],[100,100,46],[200,100,46],[84,150,34],[216,150,34],[150,120,52]].map(([x,y,r])=>`<circle cx="${x}" cy="${y}" r="${(r*(.6+.4*fill)).toFixed(1)}"/>`).join(""):"";
+  $("flowers").innerHTML=n>=12?SLOTS.slice(0,n).filter((_,i)=>i%3===1).map(s=>{const r=s.a*Math.PI/180,x=s.x+Math.cos(r)*24*s.s,y=s.y+Math.sin(r)*24*s.s;
+    return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">${[0,72,144,216,288].map(a=>`<ellipse rx="2.4" ry="4" transform="rotate(${a}) translate(0 -3.5)"/>`).join("")}<circle r="1.8" fill="#f2a65a"/></g>`}).join(""):"";
+  fresh=-1;
+  const ul=$("list");ul.textContent="";
+  S.leaves.forEach(t=>{const li=document.createElement("li");li.textContent=t;ul.appendChild(li)});
+}
+$("next4").onclick=()=>tryGo(6);
+$("back").onclick=()=>go(5);
+
+// Señal en vivo desde el panel del presentador (Firebase)
+let live=false, open=false, allow=99, lastReset=null;
+function resetAll(){
+  TIM.forEach(id=>{clearTimeout(id);clearInterval(id)});TIM=[];
+  S=FRESH();busy=false;fresh=-1;
+  $("netL").classList.remove("down");$("netR").classList.remove("down");
+  $("scene").classList.remove("full","dawn");$("cast").disabled=false;
+  $("msg").textContent="La noche está tranquila…";
+  $("stones").closest("svg").classList.remove("drop");$("boat").style.transform="";
+  save();
+}
+function canRight(){return live?open:(!!S.t0&&Date.now()-S.t0>=WAIT)}
+const VISTA=new URLSearchParams(location.search).get("vista");
+const SALA=((new URLSearchParams(location.search).get("sala")||"").toLowerCase().match(/^[a-z0-9-]{1,20}$/)||[""])[0];
+const RUTA="refl/153/salas/"+SALA, RUTA_CON="refl/153/conectados/"+SALA;
+function showVerse(id){
+  const v=(window.VERSICULOS||{})[id];
+  $("verse").classList.toggle("on",!!v);
+  if(v){$("vref").textContent=v.ref;const vt=$("vtxt");vt.textContent="";
+    const add=(txt,parent)=>txt.split(/(\d+)/).forEach((part,i)=>{if(!part)return;if(i%2){const b=document.createElement("b");b.className="vnum";b.textContent=part;parent.appendChild(b)}else parent.appendChild(document.createTextNode(part))});
+    const h=v.resaltar,k=h?v.texto.indexOf(h):-1;
+    if(k<0)add(v.texto,vt);else{add(v.texto.slice(0,k),vt);const m=document.createElement("span");m.className="vhl";m.textContent=h;vt.appendChild(m);add(v.texto.slice(k+h.length),vt)}
+    $("vtxt").classList.toggle("long",v.texto.length>380);$("vsrc").textContent=window.VERSION_BIBLIA||""}
+}
+try{
+  const cfg=window.FIREBASE_CONFIG;
+  if(VISTA===null&&SALA&&window.firebase&&cfg&&cfg.apiKey&&!/^PEGA/.test(cfg.apiKey)){
+    firebase.initializeApp(cfg);
+    allow=0;setTimeout(()=>{if(!live){allow=99;render()}},8000);
+    const db=firebase.database();
+    db.ref(".info/connected").on("value",c=>{
+      if(c.val()!==true)return;
+      const me=db.ref(RUTA_CON).push();me.onDisconnect().remove();me.set(true);
+    });
+    db.ref(RUTA).on("value",snap=>{
+      const v=snap.val()||{};live=true;open=!!v.abierto;
+      if(v.reinicio!==undefined&&lastReset!==null&&v.reinicio!==lastReset){resetAll();if(S.step!==0){go(0)}}
+      lastReset=v.reinicio===undefined?0:v.reinicio;
+      allow=typeof v.paso==="number"?v.paso:0;showVerse(v.versiculo);
+      if(allow<N&&allow!==S.step){
+        if(allow===0)resetAll();
+        if(allow===5&&S.step!==5)fresh=0;
+        go(allow);
+      }else render();
+    });
+  }
+}catch(e){live=false}
+
+function boot(d){
+  if(d&&typeof d.step==="number")S=Object.assign(S,d);
+  if(VISTA!==null){showVerse(new URLSearchParams(location.search).get("v"));S.step=Math.min(N-1,Math.max(0,+VISTA||0));allow=S.step;
+    if(S.step>=5&&!S.seeds.length)S.seeds=[0,4];if(S.step>=5&&!S.str.length)S.str=[0,4,7];if(S.step>=4)S.released=true;}
+  if(S.phase==="guide")S.phase="fishing";
+  render();
+}
+const h=window.claude?.hot;
+h?.ready?h.ready(boot):boot(h?.data??{});
+}
+</script>
+</body>
+</html>
