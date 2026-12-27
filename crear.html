@@ -19,6 +19,9 @@ label.c{display:block;font-weight:700;margin:16px 0 6px}
 .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .paso{background:var(--deep);border-radius:16px;margin-top:10px;border:2px solid transparent}.paso.on{border-color:var(--dawn)}
 .paso>button{width:100%;background:none;color:var(--ink);border:0;display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;text-align:left;padding:12px 16px;align-items:center;min-height:64px}
+.ideas{background:var(--sea);border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}.ideas>div{flex:1 1 220px}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:10px;cursor:pointer}
+dialog h3{font-size:19px;margin:26px 0 4px}dialog h2+h3{margin-top:16px}#iaPega{min-height:130px}
 .num{width:32px;height:32px;border-radius:50%;background:#ffffff1c;display:grid;place-items:center;font-size:15px}
 .paso .tt{overflow-wrap:anywhere}.paso .tt small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
 .falta{color:#ffb4a8;font-size:14px;font-weight:700}
@@ -39,6 +42,7 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
     <div class="barra"><a class="volver" href="./">← Panel central</a><div class="fila"><span class="small" id="estado" role="status"></span><button class="ghost chico" id="ver">Ver celular</button><button class="chico" id="guardar">Guardar</button></div></div>
     <h1 id="h">Crear reflexión</h1>
     <div class="cols"><div>
+      <div class="ideas"><div><strong>¿Sin ideas?</strong><p class="small">Claude le propone la reflexión completa y aquí se arma sola.</p></div><button class="chico" id="ideas">Pedir ideas a Claude</button></div>
       <section id="datos"></section>
       <section style="margin-top:34px"><h2>Pasos</h2><p class="small" style="margin-top:4px">La reflexión parte con la portada y sigue en este orden. Toque un paso para editarlo.</p><div id="pasos"></div><button class="ghost" id="mas" style="width:100%;margin-top:14px">+ Agregar un paso interactivo</button></section>
     </div>
@@ -122,6 +126,66 @@ $("mas").onclick=()=>{if(R.pasos.length>=25)return N.aviso("Una reflexión puede
 dlg.onclick=e=>{if(e.target===dlg||e.target.closest("[data-x]"))return dlg.close();const b=e.target.closest("[data-t]");if(!b)return;
   const p={k:clave(),tipo:b.dataset.t};if(p.tipo==="tarjetas")p.pares=[{a:"",b:""},{a:"",b:""}];if(p.tipo==="versiculo")p.version="Reina-Valera 1995";
   R.pasos.push(p);sel=R.pasos.length;abierto=false;dlg.close();pasos();cambio();document.querySelector(".paso.on").scrollIntoView({block:"start"});scrollBy(0,-80);const i=document.querySelector(".paso.on .det input,.paso.on .det textarea");i&&i.focus({preventScroll:true})};
+// ---- Pedir ideas a Claude: se copia un pedido, se pega la respuesta y los pasos se arman solos
+const ia={tema:"",quienes:"",minutos:"",extra:"",pega:"",usar:false};
+function pedido(){
+  const bloques=Object.entries(B).map(([k,b])=>`- "${k}" (${b.n}): ${b.d} Campos: ${b.campos.filter(c=>c[2]!=="foto").map(c=>`${c[0]}${c[4]?" (obligatorio)":""}${c[2]==="lista"?" = lista de 2 a 12 textos cortos":c[2]==="pares"?' = lista de {"a": frente, "b": detrás}':""}`).join(", ")}.`).join("\n");
+  const actual=ia.usar&&R.pasos.length?`\n\nYa tengo este borrador. Mejórelo y devuélvalo completo:\n${JSON.stringify({titulo:R.titulo,cita:R.cita,descripcion:R.descripcion,minutos:R.minutos,tema:R.tema,guia_inicio:notas.inicio,pasos:R.pasos.map(({k,imagen,...p})=>({...p,guia:notas[k]}))},null,1)}`:"";
+  return `Ayúdeme a crear una reflexión cristiana interactiva. Un presentador la guía en vivo y los participantes la siguen en sus celulares, paso a paso.
+
+Tema o pasaje: ${ia.tema.trim()}
+Para quiénes: ${ia.quienes.trim()||"público general"}
+Duración: ${ia.minutos.trim()||"15"} minutos${ia.extra.trim()?`\nTenga en cuenta: ${ia.extra.trim()}`:""}
+
+Puede usar solo estos tipos de paso, en el orden que mejor cuente la reflexión:
+${bloques}
+
+Cómo la quiero:
+- Entre 5 y 9 pasos, variados, con al menos dos donde la gente toque o participe. Que cada actividad ayude a entender el pasaje.
+- Que avance como una historia: algo que despierte interés, el pasaje, una aplicación a la vida real y un cierre con esperanza.
+- Textos breves en pantalla, en español de Chile y tratando de "usted". Tono cercano, sin culpa ni reproche.
+- En "guia" escriba lo que el presentador puede decir en ese paso, listo para leer, con el tiempo aproximado.
+- Versículos cortos, Reina-Valera 1995. Si no está seguro del texto exacto, empiece el texto con [REVISAR]. "resaltar" debe ser una frase copiada igual del texto.
+- En "votacion" no pregunte cosas íntimas: el resultado lo ven todos.${actual}
+
+Primero cuénteme la idea en 3 líneas. Después entregue la reflexión en un solo bloque de código JSON válido, sin comentarios, con esta forma:
+{"titulo":"","cita":"","descripcion":"","minutos":15,"tema":"noche","guia_inicio":"","pasos":[{"tipo":"texto","titulo":"","texto":"","guia":""}]}
+"tema" son los colores: noche, campo, amanecer o claro. "guia_inicio" es la bienvenida. Si después le pido cambios, entregue siempre el JSON completo de nuevo.`}
+function leerRespuesta(t){
+  const c=[...t.matchAll(/```(?:json)?\s*([\s\S]*?)```/gi)].map(m=>m[1]).reverse();if(t.includes("{"))c.push(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+  let j=null;for(const x of c){for(const y of [x,x.replace(/,\s*([}\]])/g,"$1")]){try{const o=JSON.parse(y);if(o&&Array.isArray(o.pasos)){j=o;break}}catch(e){}}if(j)break}
+  if(!j)return null;const tx=(v,n)=>typeof v==="string"||typeof v==="number"?String(v).trim().slice(0,n):"";
+  const pasos=[],n={};let omitidos=0;
+  j.pasos.forEach(q=>{const b=q&&Object.hasOwn(B,q.tipo)?B[q.tipo]:null;if(!b||pasos.length>=25){omitidos++;return}const p={k:clave(),tipo:q.tipo};
+    b.campos.forEach(([c,,t])=>{if(t==="foto")return;
+      if(t==="lista")p[c]=(Array.isArray(q[c])?q[c]:[]).map(x=>tx(x,80)).filter(Boolean).slice(0,12);
+      else if(t==="pares")p[c]=(Array.isArray(q[c])?q[c]:[]).map(x=>({a:tx(x&&x.a,80),b:tx(x&&x.b,500)})).filter(x=>x.a||x.b).slice(0,12);
+      else p[c]=tx(q[c],t==="linea"?160:2500)});
+    if(tx(q.guia,3000))n[p.k]=tx(q.guia,3000);pasos.push(p)});
+  return pasos.length?{pasos,n,omitidos,titulo:tx(j.titulo,80),cita:tx(j.cita,60),descripcion:tx(j.descripcion,240),minutos:parseInt(j.minutos)||null,tema:Object.hasOwn(window.TEMAS,j.tema)?j.tema:null,inicio:tx(j.guia_inicio,3000)}:null}
+$("ideas").onclick=()=>{const hay=R.pasos.length>0;
+  dlg.innerHTML=`<h2>Pedir ideas a Claude</h2><h3>1. Cuente qué necesita</h3>
+  <label class="c" for="ia1">Tema o pasaje</label><input type="text" id="ia1" data-ia="tema" maxlength="200" placeholder="Ej.: El hijo pródigo, el perdón" value="${esc(ia.tema)}">
+  <div class="dos"><div><label class="c" for="ia2">Para quiénes</label><input type="text" id="ia2" data-ia="quienes" maxlength="120" placeholder="Ej.: Profesores" value="${esc(ia.quienes)}"></div><div><label class="c" for="ia3">Minutos</label><input type="text" inputmode="numeric" id="ia3" data-ia="minutos" maxlength="3" placeholder="Ej.: 15" value="${esc(ia.minutos)}"></div></div>
+  <label class="c" for="ia4">Algo más que deba saber (opcional)</label><textarea id="ia4" data-ia="extra" maxlength="600" placeholder="Ej.: Vienen cansados de fin de año; quiero algo que anime.">${esc(ia.extra)}</textarea><p class="small">No escriba nombres de alumnos ni datos privados.</p>
+  ${hay?`<label class="ck"><input type="checkbox" id="iaU" ${ia.usar?"checked":""}> Que mejore lo que ya tengo aquí</label>`:""}
+  <h3>2. Pídaselo a Claude</h3><p class="small" style="margin-bottom:10px">Copie el pedido, abra Claude con su cuenta de siempre y péguelo ahí. Puede conversar con él hasta que le guste.</p>
+  <div class="fila"><button type="button" class="chico" id="iaC">Copiar pedido</button><a class="boton ghost chico" href="https://claude.ai/new" target="_blank" rel="noopener">Abrir Claude</a></div>
+  <h3>3. Traiga la respuesta</h3><p class="small" style="margin-bottom:10px">Copie la respuesta de Claude y péguela aquí completa.</p>
+  <textarea id="iaPega" data-ia="pega" aria-label="Respuesta de Claude" placeholder="Pegue aquí la respuesta">${esc(ia.pega)}</textarea><p class="falta" id="iaE" role="alert"></p>
+  <div class="fila" style="margin-top:12px"><button type="button" class="chico" data-arma="todo">${hay?"Reemplazar lo que tengo":"Armar la reflexión"}</button>${hay?'<button type="button" class="ghost chico" data-arma="mas">Agregar al final</button>':""}<button type="button" class="ghost chico" data-x>Cerrar</button></div>`;
+  dlg.showModal();
+  dlg.oninput=e=>{const c=e.target.dataset.ia;if(c)ia[c]=e.target.value;if(e.target.id==="iaU")ia.usar=e.target.checked};
+  $("iaC").onclick=async()=>{if(!ia.tema.trim()&&!ia.usar){N.aviso("Escriba primero el tema o pasaje.");$("ia1").focus();return}
+    const t=pedido();try{await navigator.clipboard.writeText(t);N.aviso("Pedido copiado. Ahora abra Claude y péguelo.")}catch(e){const a=document.createElement("textarea");a.value=t;a.setAttribute("aria-label","Pedido para copiar");$("iaC").closest(".fila").after(a);a.select();N.aviso("Copie el pedido desde el recuadro.")}};
+  dlg.querySelectorAll("[data-arma]").forEach(b=>b.onclick=()=>{const x=leerRespuesta(ia.pega);
+    if(!x){$("iaE").textContent=ia.pega.trim()?"No encontré la reflexión en ese texto. Copie la respuesta completa, incluido el recuadro con el código. Si Claude no lo puso, pídale: «Entrégueme el JSON completo».":"Pegue primero la respuesta de Claude.";return}
+    if(b.dataset.arma==="todo"){if(hay&&!b.dataset.c1){b.dataset.c1=1;b.textContent="¿Seguro? Toque otra vez";return}
+      R.pasos=x.pasos;notas=x.n;if(x.inicio)notas.inicio=x.inicio;["titulo","cita","descripcion","minutos","tema"].forEach(c=>{if(x[c])R[c]=x[c]});datos()}
+    else{R.pasos=R.pasos.concat(x.pasos).slice(0,25);Object.assign(notas,x.n)}
+    ia.pega="";dlg.close();sel=0;abierto=false;pasos();cambio();scrollTo(0,0);
+    N.aviso(`Listo: ${x.pasos.length} pasos${x.omitidos?` (${x.omitidos} no se pudieron usar)`:""}. Revise los versículos con su Biblia y toque Guardar.`)});
+};
 $("guardar").onclick=async()=>{
   if(!R.titulo.trim()){N.aviso("Escriba primero el título.");$("d1").focus();return}
   if(!R.pasos.length)return N.aviso("Agregue al menos un paso.");
