@@ -78,8 +78,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=16"></script>
-<script src="nucleo.js?v=15"></script>
+<script src="bloques.js?v=17"></script>
+<script src="nucleo.js?v=16"></script>
 <script>
 (async()=>{
 const {$,esc}=N, Q=new URLSearchParams(location.search), RID=Q.get("r"), SALA=Q.get("sala")||"";let R=N.refl(RID);
@@ -91,7 +91,7 @@ if(!R.creada)try{await N.cargar(RID+"/guion.js");await Promise.all([N.cargar(RID
 catch(e){$("who").textContent=e.message+". Recargue la página.";return}
 // Las reflexiones creadas en el panel arman su guion a partir de sus bloques
 function guionDe(notas){const P=pasosDe(R);return{pasos:P.map((p,i)=>{const B=window.BLOQUES[p.tipo]||{},n=notas[p.k||"inicio"]||(i?B.guia:"Muestre el QR (abajo) y espere que todos entren. Mire el contador arriba.")||"";
-  return{t:nombrePaso(p),k:p.k,tipo:p.tipo,vivo:esVivo(p),opciones:p.tipo==="linterna"?(p.opciones||[]).slice(0,6):p.opciones,say:esc(n).replace(/\n/g,"<br>"),lista:p.opciones&&p.tipo==="ordenar"?{titulo:"Orden correcto",nota:"Solo usted ve esta ayuda.",valores:p.opciones.map((o,i)=>i+1+". "+o)}:p.opciones&&!esVivo(p)&&p.tipo!=="completar"?{titulo:p.tipo==="trivia"?"Alternativas":"Lo que pueden tocar",nota:p.tipo==="trivia"?"Respuesta correcta: "+p.opciones[0]:"Lo que cada uno hace es privado.",valores:p.opciones}:p.cuadros?{titulo:"Significados",nota:"Todos los pueden ver al tocar cada imagen.",valores:p.cuadros.map(q=>q.a+": "+q.b+(q.r?" ("+q.r+")":""))}:p.partes?{titulo:"Respuestas",nota:"Solo usted ve esta ayuda.",valores:p.partes.map(q=>q.a+(q.b?": "+q.b:""))}:null,
+  return{t:nombrePaso(p),k:p.k,tipo:p.tipo,vivo:esVivo(p),meta:B.meta||null,opciones:p.tipo==="linterna"?(p.opciones||[]).slice(0,6):p.opciones,say:esc(n).replace(/\n/g,"<br>"),lista:p.opciones&&p.tipo==="ordenar"?{titulo:"Orden correcto",nota:"Solo usted ve esta ayuda.",valores:p.opciones.map((o,i)=>i+1+". "+o)}:p.opciones&&!esVivo(p)&&p.tipo!=="completar"?{titulo:p.tipo==="trivia"?"Alternativas":"Lo que pueden tocar",nota:p.tipo==="trivia"?"Respuesta correcta: "+p.opciones[0]:"Lo que cada uno hace es privado.",valores:p.opciones}:p.cuadros?{titulo:"Significados",nota:"Todos los pueden ver al tocar cada imagen.",valores:p.cuadros.map(q=>q.a+": "+q.b+(q.r?" ("+q.r+")":""))}:p.partes?{titulo:"Respuestas",nota:"Solo usted ve esta ayuda.",valores:p.partes.map(q=>q.a+(q.b?": "+q.b:""))}:null,
     abrir:B.abre?{cerrado:B.abre[0],abierto:B.abre[1],aviso:B.abre[2]}:null}})}}
 const G=R.creada?guionDe({}):window.GUIONES[RID];let STEPS=G.pasos;const POINTS=G.puntos||[], O=window.OPCIONES||{}, VS=window.VERSICULOS||{}, LS=`puntos-${RID}-${SALA}`, T0=Date.now();
 let paso=0, abierto=false, verso=null, lastPrev="", lastStep=-1, since=Date.now(), ref=null, quita=[], names={}, listo=false;
@@ -125,14 +125,16 @@ function draw(){
   const a=s.abrir,blocked=!!a&&!abierto;$("open").hidden=!a;if(a){$("open").textContent=abierto?a.abierto:a.cerrado;$("open").classList.toggle("on",abierto)}
   $("next").disabled=last||blocked;$("next").textContent=last?"Último paso":`Siguiente: ${STEPS[paso+1].t} →`;
   $("mando").classList.toggle("bloq",blocked);$("hint").textContent=blocked?a.aviso:last?"":"Solo avance cuando termine este momento.";
-  $("back").disabled=paso===0;$("back").textContent=paso?`← Volver a: ${STEPS[paso-1].t}${paso===1?" (reinicia sus pantallas)":""}`:"← Volver";
+  verMeta();$("back").disabled=paso===0;$("back").textContent=paso?`← Volver a: ${STEPS[paso-1].t}${paso===1?" (reinicia sus pantallas)":""}`:"← Volver";
 }
-const verPrevia=()=>{const w=$("prev").contentWindow;w&&w.postMessage({refl:R,paso,abierto},location.origin)};
+const verPrevia=()=>{const w=$("prev").contentWindow;w&&w.postMessage({refl:R,paso,abierto,...(hay&&STEPS[paso].k===vk?{votos:hay}:{})},location.origin)};
 addEventListener("message",e=>{if(e.source===$("prev").contentWindow&&e.data&&e.data.vistaLista)verPrevia()});
 // Resultados de la votación en vivo
-let vk="",vq=null;
-function verVotos(s){const k=s.vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):s.tipo==="luces"?["Luces encendidas"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;if(vq){vq();vq=null}if(!k)return;
-  const q=db.ref(`refl/${RID}/votos/${SALA}/${k}`),h=q.on("value",x=>{const c=op.map(()=>0);Object.values(x.val()||{}).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
+let vk="",vq=null,hay=null; // hay: respuestas del momento en pantalla
+// Dibujos que se forman entre todos: el botón aparece solo si faltan participantes
+function verMeta(){const m=STEPS[paso].meta;if(!m)return;const n=Object.keys(hay||{}).length,b=$("open");b.hidden=!hay||n>=m.n;b.textContent=abierto?m.ya:`${m.falta} (${n===m.n-1?"falta":"faltan"} ${m.n-n})`;b.classList.toggle("on",abierto);$("hint").textContent=b.hidden||abierto?"":"Complételo solo cuando ya nadie más vaya a entrar."}
+function verVotos(s){const k=s.vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):s.tipo==="luces"||s.tipo==="piedra"?["Luces encendidas"]:s.tipo==="tela"?["Hilos en la tela"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;hay=null;if(vq){vq();vq=null}if(!k)return;
+  const q=db.ref(`refl/${RID}/votos/${SALA}/${k}`),h=q.on("value",x=>{hay=x.val()||{};if(["luces","tela","piedra"].includes(s.tipo))verPrevia();verMeta();const c=op.map(()=>0);Object.values(x.val()||{}).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
     $("votos").innerHTML=`<strong>Resultado en vivo</strong><p class="small">${t} ${t===1?"respuesta":"respuestas"}${s.tipo==="escala"&&t?" · promedio "+(c.reduce((a,b,i)=>a+b*i,0)/t).toFixed(1).replace(".",","):""}</p>${op.map((o,i)=>`<div class="vr"><i style="width:${t?Math.round(c[i]/t*100):0}%"></i><span>${esc(o)}</span><span>${c[i]}</span></div>`).join("")}`});vq=()=>q.off("value",h)}
 function drawSalas(){
   const n=(names[SALA]||{}).nombre;$("ptitle").textContent=R.titulo+(n?" · "+n:"");

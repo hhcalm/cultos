@@ -29,8 +29,10 @@ nav button[aria-selected=true]{color:var(--ink);border-color:var(--dawn)}
 .grupo:last-of-type{border-bottom:0}
 .grupo h3{font:700 18px/1.3 "Nunito Sans",sans-serif;overflow-wrap:anywhere}
 .vivo{font-size:15px;color:var(--soft)}.vivo.si{color:#8fe0b1;font-weight:700}
-.persona{background:var(--deep);border-radius:16px;padding:16px 18px;margin-bottom:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
-.persona strong{overflow-wrap:anywhere}
+.persona{background:var(--deep);border-radius:16px;margin-bottom:10px}
+.persona>button{display:grid;grid-template-columns:minmax(0,1fr) 20px;gap:12px;align-items:center;width:100%;min-height:64px;text-align:left;background:none;color:var(--ink);border:0;border-radius:16px;padding:12px 18px;font-weight:400}
+.persona strong{display:block;overflow-wrap:anywhere}.persona>button small{display:block;font-size:14px;color:var(--soft);margin-top:2px}.persona>button svg{width:20px;height:20px;color:var(--soft);transition:transform .2s}.persona>button[aria-expanded=true] svg{transform:rotate(180deg)}
+.asig{padding:0 18px 18px}.asig ul{list-style:none;margin:0 0 14px;padding:0}.asig li{padding:10px 0;border-top:1px solid #ffffff1f;overflow-wrap:anywhere}.asig li span{display:block;font-size:14px;color:var(--soft)}
 .vacio{background:var(--deep);border-radius:16px;padding:24px;color:var(--soft)}
 .barra{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
 .puerta{max-width:460px;margin:8vh auto 0;text-align:center}.puerta img{width:100%;border-radius:20px;aspect-ratio:9/5;object-fit:cover;margin-bottom:22px}.puerta p{margin:10px 0 20px;white-space:pre-line}.puerta button{width:100%}
@@ -62,7 +64,7 @@ nav button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items
 .cuerpo{padding:2px 14px 14px;font-size:16px;color:var(--soft)}.grupos{padding:0 14px 14px}
 .grupo{grid-template-columns:1fr;gap:10px;padding:14px 0}.grupo .fila{flex-wrap:nowrap}.grupo .fila>*{flex:1 1 auto;padding:6px 10px}.movil{display:inline-flex}.grupo .fila>.mas{flex:0 0 52px;font-size:22px;line-height:1;padding:0 0 6px}
 .pie-r{display:flex;gap:8px;padding-top:4px}.pie-r>*{flex:1}
-.persona{padding:14px}
+
 dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px 0 0;padding-bottom:calc(18px + env(safe-area-inset-bottom))}
 }
 @media(max-width:360px){nav button{font-size:11px}}
@@ -91,8 +93,8 @@ dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=16"></script>
-<script src="nucleo.js?v=15"></script>
+<script src="bloques.js?v=17"></script>
+<script src="nucleo.js?v=16"></script>
 <script>
 {
 const {$,esc}=N, R=window.REFLEXIONES, dlg=$("dlg");
@@ -186,7 +188,7 @@ function pintar(){
   if(admin&&tab==="pres")return pintarPersonas();
   if(admin&&tab==="sitio")return pintarSitio();
   const L=mias.filter(r=>seccionDe(r)===tab);if(tab==="creencias")L.sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),"es",{numeric:true}));
-  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a><button class="ghost chico" data-a="cargar">Cargar varias</button>${tab==="creencias"&&L.some(r=>r.creada&&pendiente(r))?`<button class="ghost chico nom" data-a="nombres">Poner nombres e imágenes</button>`:""}${L.some(sinSimbolos)?`<button class="ghost chico nom" data-a="simbolos">Agregar símbolos</button>`:""}${L.some(conSobra)?`<button class="ghost chico nom" data-a="sobran">Revisar símbolos</button>`:""}</div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);if(!admin&&L.length<3&&abierta===null)abierta=r.id;return `<article class="refl${abierta===r.id?" abierta":""}" data-id="${r.id}"><button class="cab" data-a="abrir" data-r="${r.id}" aria-expanded="${abierta===r.id}"><img src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><span><b>${esc(r.titulo)}</b><small>${esc(r.cita)}${r.minutos?` · ${r.minutos} min`:""}</small><small data-res="${r.id}"></small><small class="halla" hidden></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+  $("vista").innerHTML=(admin?`<div class="barra"><p>${tab==="creencias"?"Una reflexión por cada creencia fundamental, en orden.":"Cree una reflexión nueva y asígnela a sus presentadores."}</p><a class="boton chico" href="crear.html${tab==="creencias"?"?seccion=creencias":""}">+ Crear reflexión</a><button class="ghost chico" data-a="cargar">Cargar varias</button>${tab==="creencias"&&L.some(r=>r.creada&&pendiente(r))?`<button class="ghost chico nom" data-a="nombres">Poner nombres e imágenes</button>`:""}${L.some(sinSimbolos)?`<button class="ghost chico nom" data-a="simbolos">Agregar símbolos</button>`:""}${L.some(conSobra)?`<button class="ghost chico nom" data-a="sobran">Revisar símbolos</button>`:""}${L.some(finalDe)?`<button class="ghost chico nom" data-a="final">Poner el final nuevo</button>`:""}</div>`:"")+(L.length?L.map(r=>{const G=lista(r.id);if(!admin&&L.length<3&&abierta===null)abierta=r.id;return `<article class="refl${abierta===r.id?" abierta":""}" data-id="${r.id}"><button class="cab" data-a="abrir" data-r="${r.id}" aria-expanded="${abierta===r.id}"><img src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><span><b>${esc(r.titulo)}</b><small>${esc(r.cita)}${r.minutos?` · ${r.minutos} min`:""}</small><small data-res="${r.id}"></small><small class="halla" hidden></small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <img class="port" src="${r.creada?N.imagen(r.portada):r.id+"/portada.svg"}" alt=""><div class="cuerpo"><h2>${esc(r.titulo)}</h2><p class="cita">${esc(r.cita)}${r.minutos?` · ${r.minutos} minutos aprox.`:""}</p><p>${esc(r.descripcion)}</p><p class="small halla" hidden></p>${admin&&r.creada?`<div class="fila" style="margin-top:14px"><a class="boton ghost chico" href="crear.html?id=${r.id}">Editar reflexión</a><button class="ghost chico" data-a="duplicar" data-r="${r.id}">Duplicar</button><button class="rojo chico" data-a="borrar" data-r="${r.id}">Eliminar</button></div>`:""}</div>
     <div class="grupos">${G.map(([s,g])=>{const k=`data-r="${r.id}" data-s="${s}"`,q=admin?guias(r.id,s):[];return `<div class="grupo"><div><h3>${esc(g.nombre)}</h3><p class="vivo" data-vivo="${r.id}/${s}"></p>${admin?`<button class="enlace" data-a="asignar" ${k}>${q.length?`<span>Guía: ${esc(q.join(", "))}</span>&nbsp;· Cambiar`:"Asignar presentador"}</button>`:""}</div>
       <div class="fila"><a class="boton chico" href="${esc(N.urlA(r.id,s))}">Presentar</a><button class="ghost chico" data-a="enviar" ${k}>Enviar link</button><button class="ghost chico${admin?" extra":""}" data-a="qr" ${k}>QR</button>${admin?`<button class="ghost chico extra" data-a="reiniciar" ${k}>Reiniciar</button><button class="ghost chico extra" data-a="editar" ${k}>Editar</button><button class="ghost chico movil mas" data-a="mas" ${k} aria-label="Más opciones de ${esc(g.nombre)}">…</button>`:""}</div></div>`}).join("")||`<p class="small" style="padding:16px 0">${admin?"Todavía no hay grupos. Cree el primero para poder presentar.":"Todavía no tiene un grupo en esta reflexión."}</p>`}
@@ -194,7 +196,7 @@ function pintar(){
     :admin?`<p class="vacio">Aquí aparecerán las reflexiones de esta pestaña. Todavía no hay ninguna.</p>`:'<p class="vacio">Todavía no tiene reflexiones asignadas. Pídale al administrador que le asigne una a esta cuenta; aparecerá aquí sola.</p>');
   L.forEach(r=>{resumen(r.id);lista(r.id).forEach(([s])=>{seguir(r.id,s);vivo(r.id+"/"+s)})});filtrar();
 }
-$("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(b)accion(b.dataset)};
+$("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(b&&b.dataset.a==="ver-persona"){const k=b.dataset.k,si=!personas.has(k);si?personas.add(k):personas.delete(k);b.setAttribute("aria-expanded",si);b.nextElementSibling.hidden=!si}else if(b)accion(b.dataset)};
 function desplegar(r){abierta=abierta===r?"":r;guardaVista();document.querySelectorAll("#vista .refl").forEach(x=>{const si=x.dataset.id===abierta;x.classList.toggle("abierta",si);x.querySelector(".cab").setAttribute("aria-expanded",si)});
   const c=abierta&&document.querySelector(".refl.abierta .cab");if(c){const y=c.getBoundingClientRect().top;if(y<0||y>innerHeight*.5)scrollTo({top:y+scrollY-12,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}}
 // Menú del celular con las opciones menos usadas
@@ -206,7 +208,7 @@ function accion({a,r,s,k}){const ref=r&&N.refl(r),g=s&&infos[r][s];
   if(a==="enviar")N.enviar(ref.titulo+" · "+g.nombre,N.urlP(r,s));
   if(a==="qr"){abrir(`<h2>${esc(g.nombre)}</h2><p class="small" style="margin-bottom:12px">QR para los participantes de «${esc(ref.titulo)}».</p><div class="qr"></div><div class="pie"><button class="ghost" data-x>Cerrar</button></div>`);N.qr(dlg.querySelector(".qr"),N.urlP(r,s),ref.titulo+" - "+g.nombre)}
   if(a==="crear")formGrupo(r);if(a==="editar")formGrupo(r,s);if(a==="asignar")formGrupo(r,s,true);
-  if(a==="persona")formPersona(k);if(a==="cargar")elegirPaquete();if(a==="nombres")formNombres();if(a==="simbolos")formSimbolos();if(a==="sobran")formSobran();if(a==="duplicar")duplicar(ref);if(a==="borrar")borrar(ref);if(a==="reiniciar")reiniciar(ref,s);
+  if(a==="persona")formPersona(k);if(a==="cargar")elegirPaquete();if(a==="nombres")formNombres();if(a==="simbolos")formSimbolos();if(a==="sobran")formSobran();if(a==="final")formFinal();if(a==="duplicar")duplicar(ref);if(a==="borrar")borrar(ref);if(a==="reiniciar")reiniciar(ref,s);
 };
 function abrir(h,clase){dlg.className=clase||"";dlg.innerHTML=h;dlg.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>dlg.close());if(!dlg.open)dlg.showModal()}
 const seguro=(b,f)=>b.onclick=()=>{if(b.dataset.c)return f();b.dataset.c=1;b.textContent="¿Seguro? Toque otra vez"};
@@ -246,6 +248,14 @@ function armar(j){if(!j||!Array.isArray(j.pasos))return null;const tx=(v,n)=>typ
 const tieneGaleria=r=>(r.pasos||[]).some(p=>p.tipo==="simbolos"),sitio30=r=>r.creada&&(r.pasos||[]).length<29;
 const sinSimbolos=r=>sitio30(r)&&((!r.sinSimbolos&&!tieneGaleria(r)&&simbolosEn(r).length>0)||juegosPara(r).length>0);
 const conSobra=r=>r.creada&&!r.revisada&&sobranEn(r).length>0;
+// Cambia las luces del final por el dibujo hecho para esa reflexión. Aparece solo mientras quede alguna con las luces de antes
+const FINAL={tela:["una tela que, hilo a hilo, forma la corona de doce estrellas",/trozo de tela/i],piedra:["una piedra donde las luces escriben GRACIAS y amanece",/piedra que dice gracias/i]};
+const finalDe=r=>r.creada&&!r.sinFinal&&(r.pasos||[]).some(p=>p.tipo==="luces")&&Object.keys(FINAL).find(k=>FINAL[k][1].test(r.titulo||""));
+function formFinal(){const L=R.filter(r=>seccionDe(r)===tab&&finalDe(r));
+  abrir(`<h2>Poner el final nuevo</h2><p class="small">Cambia el cielo de luces por el dibujo de cada reflexión. El título, el botón y el mensaje final siguen igual. Desmarque la que quiera dejar como está.</p><form style="display:grid;gap:14px;margin-top:14px">${L.map(r=>`<label class="ck"><input type="checkbox" value="${r.id}" checked> <span><b>${esc(r.titulo)}</b><br>${FINAL[finalDe(r)][0]}</span></label>`).join("")}<div class="pie"><button type="button" class="ghost" data-x>Cancelar</button><button>Cambiar</button></div></form>`);
+  dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const u={};let n=0;dlg.querySelectorAll("form input").forEach(c=>{const r=N.refl(c.value),t=finalDe(r);if(!c.checked){u[`creadas/${r.id}/sinFinal`]=true;return}
+      const i=r.pasos.map(p=>p.tipo).lastIndexOf("luces"),p=r.pasos[i];n++;u[`creadas/${r.id}/pasos/${i}/tipo`]=t;if(t==="tela"&&/luz/i.test(p.texto||""))u[`creadas/${r.id}/pasos/${i}/texto`]=BLOQUES.tela.ej.texto});
+    db.ref().update(u).then(()=>{dlg.close();N.aviso(n===1?"Se actualizó 1 reflexión":n?`Se actualizaron ${n} reflexiones`:"Quedaron como estaban")}).catch(falla)}}
 // Muestra los símbolos que no calzan con el texto de cada reflexión, para quitarlos. Aparece solo si hay alguno
 async function formSobran(){const L=R.filter(r=>seccionDe(r)===tab&&conSobra(r));
   abrir('<p class="small">Revisando sus reflexiones…</p>');let notas={};try{await Promise.all(L.map(async r=>{notas[r.id]=(await db.ref("notas/"+r.id).once("value")).val()||{}}))}catch(e){dlg.close();return falla(e)}
@@ -295,11 +305,12 @@ function pintarSitio(){if($("fs"))return;let img=sitio.imagen||"fondo:mar";
     <label for="ft" style="display:block;font-weight:700;margin:18px 0 6px">Título</label><input type="text" id="ft" maxlength="60" placeholder="Reflexiones interactivas" value="${esc(sitio.titulo)}"><label for="fx" style="display:block;font-weight:700;margin:16px 0 6px">Texto (opcional)</label><textarea id="fx" maxlength="240">${esc(sitio.texto)}</textarea><button style="margin-top:16px">Guardar cambios</button></form>`;
   N.selector($("fsel"),img,v=>{img=v;$("fi").src=N.imagen(v)});
   $("fs").onsubmit=e=>{e.preventDefault();db.ref("sitio").set({imagen:img,titulo:$("ft").value.trim(),texto:$("fx").value.trim()}).then(()=>N.aviso("Página de inicio actualizada")).catch(falla)}}
+const personas=new Set(); // presentadores desplegados
 function pintarPersonas(){
   const P=Object.entries(accesos).sort((a,b)=>a[1].email.localeCompare(b[1].email));
   $("vista").innerHTML=`<div class="barra"><p>Cada persona ve solo las reflexiones y los grupos que usted le asigne.</p><button class="chico" data-a="persona" data-k="">+ Agregar presentador</button></div>`+
-  (P.map(([k,p])=>{const t=R.map(r=>{const a=(p.refl||{})[r.id];if(!a)return"";const n=a.todas?"todos los grupos":Object.keys(a.salas||{}).map(s=>((infos[r.id]||{})[s]||{}).nombre).filter(Boolean).join(", ");return n?`<p class="small">${esc(r.titulo)}: ${esc(n)}</p>`:""}).join("");
-    return `<div class="persona"><div><strong>${esc(p.email)}</strong>${t||'<p class="small">Sin reflexiones asignadas</p>'}</div><button class="ghost chico" data-a="persona" data-k="${esc(k)}">Editar</button></div>`}).join("")||'<p class="vacio">Todavía no hay presentadores. Agregue el primero con su correo de Google.</p>');
+  (P.map(([k,p],i)=>{const t=R.map(r=>{const a=(p.refl||{})[r.id];if(!a)return"";const n=a.todas?"Todos los grupos":Object.keys(a.salas||{}).map(s=>((infos[r.id]||{})[s]||{}).nombre).filter(Boolean).join(", ");return n?`<li><b>${esc(r.titulo)}</b><span>${esc(n)}</span></li>`:""}).filter(Boolean),ve=personas.has(k);
+    return `<div class="persona"><button data-a="ver-persona" data-k="${esc(k)}" aria-expanded="${ve}" aria-controls="as${i}"><span><strong>${esc(p.email)}</strong><small>${t.length?t.length===1?"1 reflexión asignada":t.length+" reflexiones asignadas":"Sin reflexiones asignadas"}</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button><div class="asig" id="as${i}" ${ve?"":"hidden"}>${t.length?`<ul>${t.join("")}</ul>`:""}<button class="ghost chico" data-a="persona" data-k="${esc(k)}">${t.length?"Editar asignaciones":"Asignar reflexiones"}</button></div></div>`}).join("")||'<p class="vacio">Todavía no hay presentadores. Agregue el primero con su correo de Google.</p>');
 }
 function formPersona(k){const p=k?accesos[k]:null,A=(p||{}).refl||{},nombres=[...new Set(R.flatMap(r=>lista(r.id).map(([,g])=>g.nombre)))].sort((a,b)=>a.localeCompare(b));
   const orden=sec=>{const L=R.filter(r=>seccionDe(r)===sec);return sec==="creencias"?L.sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),"es",{numeric:true})):L};
