@@ -76,3 +76,42 @@ window.seccionDe = r => r.seccion==="creencias"?"creencias":"refl";
 // Pasos completos de una reflexión creada: el primero siempre es la portada
 window.pasosDe = r => [{tipo:"inicio",titulo:"Inicio"},...(r.pasos||[])];
 window.nombrePaso = p => p.titulo||p.ref||(window.BLOQUES[p.tipo]||{}).n||"Paso";
+// Nombres de las 28 creencias fundamentales según la Iglesia Adventista (institucional.adventistas.org/es)
+// y las palabras con que se reconocen en un título distinto
+window.CREENCIAS = [
+  ["1. Las Sagradas Escrituras", /escritura|biblia|palabra de dios/],
+  ["2. La Trinidad", /trinidad/],
+  ["3. El Padre", /\bpadre\b/],
+  ["4. El Hijo", /\bhijo\b/],
+  ["5. El Espíritu Santo", /espiritu santo/],
+  ["6. La creación", /creacion|creador/],
+  ["7. La naturaleza de la humanidad", /naturaleza d|humanidad|imagen de dios/],
+  ["8. El gran conflicto", /conflicto/],
+  ["9. Vida, muerte y resurrección de Cristo", /vida, muerte|la cruz/],
+  ["10. La experiencia de la salvación", /salvacion/],
+  ["11. El crecimiento en Cristo", /crecimiento|crecer/],
+  ["12. La iglesia", /^la iglesia/],
+  ["13. El remanente y su misión", /remanente/],
+  ["14. La unidad en el cuerpo de Cristo", /unidad|cuerpo de cristo/],
+  ["15. El bautismo", /bautismo/],
+  ["16. La Cena del Señor", /cena/],
+  ["17. Los dones y los ministerios espirituales", /dones/],
+  ["18. El don de profecía", /profecia/],
+  ["19. La ley de Dios", /\bley\b|mandamientos/],
+  ["20. El sábado", /sabado/],
+  ["21. La mayordomía", /mayordomia/],
+  ["22. La conducta cristiana", /conducta/],
+  ["23. El matrimonio y la familia", /matrimonio|familia/],
+  ["24. El ministerio de Cristo en el santuario celestial", /santuario/],
+  ["25. La segunda venida de Cristo", /segunda venida|cristo viene|volvera/],
+  ["26. La muerte y la resurrección", /muerte y (la )?resurreccion$|la muerte/],
+  ["27. El milenio y el fin del pecado", /milenio|fin del pecado/],
+  ["28. La Tierra Nueva", /tierra nueva|nueva tierra/]
+];
+// Posición (0 a 27) de la creencia a la que corresponde un título, o -1. Con "seguro" solo acepta el número o el nombre
+window.creenciaDe = (t,seguro) => {
+  const f=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.:]+$/,"").trim(), s=f(t), m=s.match(/^(?:creencia )?(?:n[°º.]? ?)?(\d{1,2})\b/), solo=s.replace(/^\d+[.):\- ]*/,"");
+  if(m&&+m[1]>=1&&+m[1]<=28)return +m[1]-1;
+  const i=window.CREENCIAS.findIndex(c=>f(c[0]).replace(/^\d+\. /,"")===solo);
+  return i>=0||seguro?i:window.CREENCIAS.findIndex(c=>c[1].test(solo));
+};
