@@ -69,7 +69,11 @@ N.auth.onAuthStateChanged(async u=>{
     if(id){if(!c[id]){$("msg").innerHTML='Esa reflexión ya no existe. <a class="volver" href="./">Volver al panel</a>';return}
       R=Object.assign(R,c[id]);notas=(await db.ref("notas/"+id).once("value")).val()||{};$("h").textContent="Editar reflexión"}
   }catch(e){$("msg").textContent="Firebase no dio permiso. Revise que las reglas nuevas estén publicadas.";return}
+  let v=null;try{v=JSON.parse(sessionStorage.getItem("editor")||"null")}catch(e){}
+  if(id&&v&&v[0]===id&&v[1]<=R.pasos.length)sel=v[1];
   $("msg").hidden=true;$("app").hidden=false;datos();pasos();ajustar();
+  if(id&&v&&v[0]===id)scrollTo(0,v[2]);history.scrollRestoration="manual";
+  addEventListener("pagehide",()=>{try{sessionStorage.setItem("editor",JSON.stringify([id,sel,Math.round(scrollY)]))}catch(e){}});
 });
 function cambio(){sucio=true;$("estado").textContent="Cambios sin guardar";previa()}
 function previa(limpiar){const w=$("f").contentWindow;$("abrir").hidden=!(sel&&B[R.pasos[sel-1].tipo].abre);$("abrir").textContent=abierto?"Cerrar de nuevo":sel&&B[R.pasos[sel-1].tipo].abre?B[R.pasos[sel-1].tipo].abre[0]:"";w&&w.postMessage({refl:R,paso:sel,abierto,limpiar},location.origin)}

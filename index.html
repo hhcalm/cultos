@@ -107,21 +107,28 @@ db.ref("sitio").on("value",s=>{sitio=s.val()||{};verSitio();try{localStorage.set
 const guiones=Promise.all(FIJAS.map(r=>N.cargar(r.id+"/guion.js").catch(()=>{})));
 
 $("entrar").onclick=()=>N.entrar(t=>$("msg").textContent=t);
-$("salir").onclick=()=>N.auth.signOut();
+$("salir").onclick=()=>{try{sessionStorage.removeItem("vista")}catch(e){}N.auth.signOut()};
 // En el celular se abre una reflexión a la vez; se recuerda al volver de presentar
-let abierta=null,volver=false;const guardaVista=()=>{try{sessionStorage.setItem("vista",JSON.stringify([tab,abierta]))}catch(e){}};
-$("tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b){tab=b.dataset.v;$("busca").value="";guardaVista();pintar();scrollTo(0,0)}};
+let abierta=null,meta=null,tMeta=0,tScroll=0;
+// Recuerda pestaña, reflexión abierta, búsqueda y altura: al actualizar o volver, la página queda donde estaba
+const guardaVista=()=>{if(!$("app").hidden&&meta===null)try{sessionStorage.setItem("vista",JSON.stringify([tab,abierta,Math.round(scrollY),$("busca").value]))}catch(e){}};
+const soltar=()=>{if(meta!==null){meta=null;clearTimeout(tMeta)}};
+const reponer=()=>{if(meta!==null)scrollTo(0,Math.min(meta,document.documentElement.scrollHeight-innerHeight))};
+history.scrollRestoration="manual";new MutationObserver(reponer).observe($("vista"),{childList:true});
+["wheel","touchstart","pointerdown","keydown"].forEach(t=>addEventListener(t,soltar,{passive:true,capture:true}));
+addEventListener("scroll",()=>{clearTimeout(tScroll);tScroll=setTimeout(guardaVista,150)},{passive:true});addEventListener("pagehide",guardaVista);
+$("tabs").onclick=e=>{const b=e.target.closest("[data-v]");if(b){tab=b.dataset.v;$("busca").value="";pintar();scrollTo(0,0);guardaVista()}};
 const sinTilde=t=>String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 function filtrar(){const A=[...document.querySelectorAll("#vista .refl")],q=sinTilde($("busca").value.trim());$("busca").hidden=A.length<6;let n=0;A.forEach(a=>{const si=$("busca").hidden||sinTilde(a.querySelector(".cab").textContent).includes(q);a.hidden=!si;n+=si});
   let v=$("nada");if(A.length&&!n){if(!v){v=document.createElement("p");v.id="nada";v.className="vacio";v.textContent="No hay reflexiones con ese nombre.";$("vista").appendChild(v)}}else if(v)v.remove()}
-$("busca").oninput=filtrar;
+$("busca").oninput=()=>{filtrar();guardaVista()};
 dlg.addEventListener("click",e=>{if(e.target===dlg)dlg.close()});
 
 N.auth.onAuthStateChanged(async u=>{
   quita.forEach(f=>f());quita=[];vivos={};infos={};accesos={};mio={};creadas={};juntar();if(dlg.open)dlg.close();
   $("app").hidden=!u;$("puerta").hidden=!!u;$("entrar").hidden=!!u;
   if(!u){$("msg").textContent="Entre con su cuenta de Google para ver las reflexiones que tiene asignadas.";return}
-  yo=(u.email||"").toLowerCase();admin=yo===N.DUENO;tab="refl";abierta=null;$("busca").value="";try{const v=JSON.parse(sessionStorage.getItem("vista")||"null");if(v){if(["refl","creencias"].includes(v[0]))tab=v[0];abierta=v[1];volver=!!v[1]}}catch(e){}
+  yo=(u.email||"").toLowerCase();admin=yo===N.DUENO;tab="refl";abierta=null;$("busca").value="";try{const v=JSON.parse(sessionStorage.getItem("vista")||"null");if(v){if(["refl","creencias",...(admin?["pres","sitio"]:[])].includes(v[0]))tab=v[0];abierta=v[1];$("busca").value=v[3]||"";if(v[2]>0){meta=v[2];clearTimeout(tMeta);tMeta=setTimeout(()=>{meta=null},6000)}}}catch(e){}
   $("titulo").textContent=admin?"Panel central":"Sus reflexiones";$("quien").textContent=yo+(admin?" · administrador":"");$("tabs").hidden=!admin;
   $("vista").innerHTML='<p class="small">Cargando…</p>';
   await guiones;
@@ -174,7 +181,6 @@ function pintar(){
     ${admin?`<div class="pie-r"><button class="ghost chico" data-a="crear" data-r="${r.id}">+ Crear grupo</button>${G.length>1?` <button class="ghost chico extra" data-a="reiniciar" data-r="${r.id}">Reiniciar todos los grupos</button>`:""}${r.creada||G.length>1?`<button class="ghost chico movil" data-a="mas" data-r="${r.id}">Más opciones</button>`:""}</div>`:""}</div></article>`}).join("")
     :admin?`<p class="vacio">Aquí aparecerán las reflexiones de esta pestaña. Todavía no hay ninguna.</p>`:'<p class="vacio">Todavía no tiene reflexiones asignadas. Pídale al administrador que le asigne una a esta cuenta; aparecerá aquí sola.</p>');
   L.forEach(r=>{resumen(r.id);lista(r.id).forEach(([s])=>{seguir(r.id,s);vivo(r.id+"/"+s)})});filtrar();
-  if(volver){const a=document.querySelector(".refl.abierta .cab");if(a&&a.offsetParent){volver=false;scrollTo(0,a.getBoundingClientRect().top+scrollY-12)}}
 }
 $("vista").onclick=e=>{const b=e.target.closest("[data-a]");if(b)accion(b.dataset)};
 function desplegar(r){abierta=abierta===r?"":r;guardaVista();document.querySelectorAll("#vista .refl").forEach(x=>{const si=x.dataset.id===abierta;x.classList.toggle("abierta",si);x.querySelector(".cab").setAttribute("aria-expanded",si)});
