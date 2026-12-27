@@ -57,8 +57,8 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=14"></script>
-<script src="nucleo.js?v=13"></script>
+<script src="bloques.js?v=15"></script>
+<script src="nucleo.js?v=14"></script>
 <script>
 {
 const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
@@ -90,12 +90,12 @@ function datos(){
   <div class="dos"><div><label class="c" for="d2">Pasaje</label><input type="text" id="d2" data-c="cita" maxlength="60" placeholder="Ej.: Marcos 4" value="${esc(R.cita)}"></div><div><label class="c" for="d3">Minutos aprox.</label><input type="text" inputmode="numeric" id="d3" data-c="minutos" maxlength="3" placeholder="Ej.: 20" value="${esc(R.minutos||"")}"></div></div>
   <label class="c" for="d4">Descripción para los presentadores</label><textarea id="d4" data-c="descripcion" maxlength="240">${esc(R.descripcion)}</textarea>
   <label class="c" for="d7">Pestaña del panel central</label><select id="d7" data-c="seccion">${Object.entries(window.SECCIONES).map(([k,n])=>`<option value="${k}" ${seccionDe(R)===k?"selected":""}>${n}</option>`).join("")}</select>
-  <label class="c" for="d5">Colores</label><select id="d5" data-c="tema">${Object.entries(window.TEMAS).map(([k,n])=>`<option value="${k}" ${R.tema===k?"selected":""}>${n}</option>`).join("")}</select>
+  <label class="c" for="d5">Colores</label><select id="d5" data-c="tema">${Object.entries(window.TEMAS).map(([k,n])=>`<option value="${k}" ${R.tema===k?"selected":""}>${n}</option>`).join("")}</select><label style="display:flex;gap:10px;align-items:center;margin-top:16px;min-height:44px;cursor:pointer"><input type="checkbox" id="d9" ${R.sinRecuerdo?"":"checked"}> <span>Al final, quien quiera puede guardar sus respuestas en un PDF</span></label>
   <p style="font-weight:700;margin:16px 0 8px">Imagen de portada</p><div id="port"></div>
   <label class="c" for="d6">Guía para el presentador en la portada (opcional)</label><textarea id="d6" data-nota="inicio" placeholder="Ej.: Dé la bienvenida y espere que todos entren.">${esc(notas.inicio)}</textarea>`;
   N.selector($("port"),R.portada,v=>{R.portada=v;irA(0);cambio()},seccionDe(R)==="creencias"?N.PORTADAS:N.FONDOS);
 }
-$("datos").oninput=e=>{const t=e.target;if(t.dataset.nota){notas.inicio=t.value;return cambio()}const c=t.dataset.c;if(!c)return;R[c]=c==="minutos"?(parseInt(t.value)||null):t.value;if(c==="titulo"&&t.tagName==="SELECT"){const i=creenciaDe(R.titulo,true);if(i>=0&&!/^data:/.test(R.portada||"")){R.portada="fondo:"+N.PORTADAS[i];datos();$("d1").focus()}}if(c==="seccion"){datos();$("d7").focus()}if(sel)irA(0);cambio()};
+$("datos").oninput=e=>{const t=e.target;if(t.id==="d9"){if(t.checked)delete R.sinRecuerdo;else R.sinRecuerdo=true;return cambio()}if(t.dataset.nota){notas.inicio=t.value;return cambio()}const c=t.dataset.c;if(!c)return;R[c]=c==="minutos"?(parseInt(t.value)||null):t.value;if(c==="titulo"&&t.tagName==="SELECT"){const i=creenciaDe(R.titulo,true);if(i>=0&&!/^data:/.test(R.portada||"")){R.portada="fondo:"+N.PORTADAS[i];datos();$("d1").focus()}}if(c==="seccion"){datos();$("d7").focus()}if(sel)irA(0);cambio()};
 function irA(n){sel=n;abierto=false;pasos();previa()}
 const falta=p=>((B[p.tipo]||{campos:[]}).campos).filter(c=>c[4]&&!(Array.isArray(p[c[0]])?p[c[0]].filter(x=>typeof x==="string"?x:x.x!==undefined?x.a:x.a&&x.b).length:String(p[c[0]]||"").trim())).map(c=>c[1].split(/[,(]/)[0].trim().toLowerCase()).concat(p.tipo==="completar"&&p.texto&&!/\[[^\]]+\]/.test(p.texto)?["poner alguna palabra entre [corchetes]"]:[]);
 const resumen=p=>`${esc(nombrePaso(p))}<small>${esc(B[p.tipo].n)}</small>${falta(p).length?`<span class="falta">Falta: ${esc(falta(p).join(", "))}</span>`:""}`;

@@ -60,6 +60,7 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--linea)}
 .nombres{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;margin:0 0 6px}.mapa{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;touch-action:manipulation}.mapa img{display:block;width:100%;height:auto}
 .punto{position:absolute;width:44px;height:44px;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;background:#0008;border:3px solid #fff;box-shadow:0 0 0 3px #0006;animation:pun 2s ease-in-out infinite}.punto::after{content:"?";color:#fff;font-size:20px}@keyframes pun{50%{box-shadow:0 0 0 9px #0003}}
 .marca{width:max-content;max-width:46%;position:absolute;transform:translate(-50%,-50%);background:var(--ac);color:var(--tac);font-weight:700;font-size:16px;line-height:1.2;padding:6px 12px;border-radius:10px;max-width:60%;text-align:center;box-shadow:0 2px 8px #0008;animation:in .4s}.mapa:has(>:nth-child(7)) .marca{font-size:14px;padding:5px 9px}.marca.der{transform:translate(-78%,-50%)}.marca.izq{transform:translate(-22%,-50%)}.avisa{min-height:52px;margin:12px 0;font-size:17px;color:var(--ink)}.avisa b,.hojas b{color:var(--ac)}
+#rec{margin-top:26px}.rec[hidden]{display:none}.rec{padding:20px;border-radius:20px;background:var(--deep);border:2px solid var(--linea)}.rec label{display:block;font-weight:700;margin:14px 0 6px}.rec input,.rec textarea{width:100%;font:18px/1.4 "Nunito Sans",sans-serif;padding:12px 14px;border-radius:14px;border:2px solid var(--linea);background:var(--bg);color:var(--ink);min-height:50px;margin:0}.rec textarea{min-height:100px}.rec button,.rec .boton{width:100%;margin-top:14px}.rec .boton{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:14px;background:var(--ac);color:var(--tac);font-weight:700;text-decoration:none}.rec #rL p{margin:16px 0 0}.rec .small{margin:14px 0 0}
 .red{transition:transform .7s ease-in-out}.red.baja{transform:translateY(46px)}
 .nube{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;padding:26px 6px;margin-bottom:14px;text-align:center}.nube span{font-family:Lora,Georgia,serif;font-weight:600;line-height:1.15;transition:font-size .6s}.nube .mia{color:var(--ac)}
 .numero{font:600 72px/1 Lora,Georgia,serif;color:var(--ac);text-align:center;margin:8px 0 14px}input[type=range]{width:100%;height:44px;accent-color:var(--ac);margin:0}.extremos{display:flex;justify-content:space-between;gap:20px;margin:4px 0 20px}
@@ -78,17 +79,22 @@ textarea{width:100%;min-height:170px;font:18px/1.5 "Nunito Sans",sans-serif;padd
 </style>
 </head>
 <body>
-<div class="wrap"><div class="dots" id="dots" aria-hidden="true"></div><main id="paso"><p class="small">Cargando…</p></main></div>
+<div class="wrap"><div class="dots" id="dots" aria-hidden="true"></div><main id="paso"><p class="small">Cargando…</p></main><div id="rec" hidden></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=2"></script>
-<script src="../bloques.js?v=14"></script>
-<script src="../nucleo.js?v=13"></script>
-<script src="juegos.js?v=6"></script>
+<script src="../bloques.js?v=15"></script>
+<script src="../nucleo.js?v=14"></script>
+<script src="juegos.js?v=7"></script>
+<script src="recuerdo.js?v=1"></script>
 <script>
 {
 const {$,esc}=N,Q=new URLSearchParams(location.search),ID=Q.get("id"),SALA=Q.get("sala")||"",VISTA=Q.has("vista");
 let R=null,P=[],paso=0,S={},abierto=false,vivo=false,ultimo=null,db=null,votos={},off=null,T=[];
+// Si el celular recarga la página, las respuestas siguen ahí (solo en este teléfono, hasta cerrar la pestaña). Lo privado no se guarda
+let visto={},firma="";const RK="resp-"+ID+SALA,cambio=()=>{const f=JSON.stringify([S,visto]);if(f===firma)return false;firma=f;return true};
+const guarda=()=>{if(VISTA||(vivo&&ultimo===null))return;try{const o={};P.forEach(p=>{const s=S[p.k];if(s&&!["piedras","cadenas","carta"].includes(p.tipo)&&(s.sel.length||s.suelto))o[p.k]={sel:s.sel,nuevo:-1,...(s.voto!==undefined?{voto:s.voto}:{}),...(s.mz?{mz:s.mz}:{}),...(s.suelto?{suelto:true}:{})}});sessionStorage.setItem(RK,JSON.stringify({r:ultimo,o,visto}))}catch(e){}};
+const recupera=r=>{try{const x=JSON.parse(sessionStorage.getItem(RK)||"null");if(x&&x.r===r){Object.entries(x.o||{}).forEach(([k,v])=>{if(!S[k]||!S[k].sel.length)S[k]=v});visto=x.visto||{}}}catch(e){}};
 let yo="";try{yo=localStorage.getItem("yo-"+ID+SALA)||"";if(!yo){yo=Math.random().toString(36).slice(2,12);localStorage.setItem("yo-"+ID+SALA,yo)}}catch(e){yo=yo||Math.random().toString(36).slice(2,12)}
 const st=()=>{const k=P[paso].k||"inicio";return S[k]=S[k]||{sel:[],nuevo:-1}};
 const cab=p=>`<h2>${esc(p.titulo)}</h2>${p.texto?`<p>${esc(p.texto)}</p>`:""}`;
@@ -107,7 +113,7 @@ const V={
   texto:p=>`${N.tieneImagen(p.imagen)?`<img class="foto" src="${N.imagen(p.imagen,"../")}" alt="">`:""}${cab(p)}`,
   versiculo:p=>{const t=p.texto||"",h=p.resaltar||"",k=h?t.indexOf(h):-1;return `<p class="ref" style="margin-top:4vh">${esc(p.ref)}</p><p class="verso${t.length>280?" largo":""}">${k<0?esc(t):esc(t.slice(0,k))+"<mark>"+esc(h)+"</mark>"+esc(t.slice(k+h.length))}</p>${p.version?`<p class="small">${esc(p.version)}</p>`:""}`},
   pregunta:p=>`<p class="grande">${esc(p.titulo)}</p>${p.texto?`<p>${esc(p.texto)}</p>`:""}`,
-  opciones:(p,s)=>cab(p)+chips(p,s)+'<p class="small">Solo usted lo ve. No se guarda ni se envía.</p>',
+  opciones:(p,s)=>cab(p)+chips(p,s)+'<p class="small">Solo usted lo ve. No se envía a nadie.</p>',
   votacion:(p,s)=>{if(!s.sel.length)return cab(p)+chips(p,s)+'<p class="small">Su voto es anónimo.</p>';
     const O=p.opciones||[],c=O.map(()=>0),L=Object.assign({},votos);L[yo]=s.sel[0];Object.values(L).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
     return `<h2>${esc(p.titulo)}</h2><div class="votos">${O.map((o,i)=>`<div class="voto${s.sel[0]===i?" mio":""}"><i style="width:${Math.round(c[i]/t*100)}%"></i><span>${esc(o)}</span><span>${Math.round(c[i]/t*100)}%</span></div>`).join("")}</div><p class="small" style="margin-top:14px">${t} ${t===1?"voto":"votos"}</p><button class="ghost" data-a="revotar">Cambiar mi voto</button>`},
@@ -127,6 +133,8 @@ function pintar(nuevo){
   m.innerHTML=(V[p.tipo]||V.texto)(p,s)+(vivo||VISTA?"":`<div class="pie">${paso?'<button class="ghost" data-a="atras">Volver</button>':""}${paso<P.length-1?`<button data-a="sigue">${paso?"Continuar":"Comenzar"}</button>`:""}</div>`);s.nuevo=-1;if(JG[p.tipo]&&JG[p.tipo].l)JG[p.tipo].l(p,s,m);
   if(f!==undefined&&!nuevo){const b=m.querySelector(`[data-i="${f}"]`);b&&b.focus()}
   if(nuevo){m.classList.remove("entra");void m.offsetWidth;m.classList.add("entra");scrollTo(0,0)}
+  if((abierto&&p.tipo==="senal"))visto[p.k]=true;guarda();
+  const u=paso===P.length-1&&P.length>1&&!R.sinRecuerdo;if(u)RECUERDO.poner($("rec"),()=>R,()=>P,()=>S,()=>visto,"rec-"+ID+SALA);if($("rec").nada&&(!u||cambio()))$("rec").nada();$("rec").hidden=!u;
   $("dots").innerHTML=P.map((_,i)=>`<i class="${i<=paso?"on":""}"></i>`).join("");
 }
 function ir(n){n=Math.max(0,Math.min(P.length-1,n));const c=n!==paso;paso=n;
@@ -141,7 +149,7 @@ $("paso").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=P[
   if(JG[p.tipo]&&JG[p.tipo].a&&!["sigue","atras","revotar"].includes(a))return JG[p.tipo].a(p,s,b,$("paso"));
   if(a==="soltar"){s.cae=true;b.disabled=true;document.querySelector(".escena svg").classList.add("cae");document.querySelector(".barca").style.transform="none";T.push(setTimeout(()=>{s.cae=false;s.suelto=true;s.sel=[];pintar()},1500))}
 };
-const limpiar=()=>{T.forEach(clearTimeout);T=[];S={}};
+const limpiar=()=>{T.forEach(clearTimeout);T=[];S={};visto={};try{sessionStorage.removeItem(RK);sessionStorage.removeItem("rec-"+ID+SALA)}catch(e){}const c=$("rec");c.innerHTML="";delete c.dataset.ya;c.nada=null;c.hidden=true};
 const falta=t=>{$("paso").innerHTML=`<h2>${t}</h2><p>Pida el link nuevamente a quien guía la reflexión.</p>`};
 
 if(VISTA){ // Vista previa: el editor o el panel envían la reflexión
@@ -152,11 +160,11 @@ if(VISTA){ // Vista previa: el editor o el panel envían la reflexión
 else{
   firebase.initializeApp(window.FIREBASE_CONFIG);db=firebase.database();
   db.ref("creadas/"+ID).once("value").then(x=>{R=x.val();if(!R)return falta("Esta reflexión ya no está disponible");P=pasosDe(R);
-    if(!N.valido(SALA))return ir(0);
+    if(!N.valido(SALA)){recupera(null);return ir(0)}
     vivo=true;pintar(true);
     db.ref(".info/connected").on("value",c=>{if(c.val()!==true)return;const me=db.ref(N.con(ID,SALA)).push();me.onDisconnect().remove();me.set(true).catch(()=>{})});
     db.ref(N.estado(ID,SALA)).on("value",x=>{const v=x.val()||{},n=v.paso||0;abierto=!!v.abierto;
-      if(ultimo!==null&&(v.reinicio||0)!==ultimo)limpiar();ultimo=v.reinicio||0;
+      if(ultimo!==null&&(v.reinicio||0)!==ultimo)limpiar();if(ultimo===null&&n>0)recupera(v.reinicio||0);ultimo=v.reinicio||0;
       if(n!==paso){if(n===0)limpiar();ir(n)}else pintar()});
   }).catch(()=>falta("No se pudo conectar"));
 }
