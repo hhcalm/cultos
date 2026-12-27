@@ -91,8 +91,8 @@ dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=8"></script>
-<script src="nucleo.js?v=7"></script>
+<script src="bloques.js?v=9"></script>
+<script src="nucleo.js?v=8"></script>
 <script>
 {
 const {$,esc}=N, R=window.REFLEXIONES, dlg=$("dlg");
@@ -215,7 +215,7 @@ function idLibre(r,nombre,usados){const base=N.slug(nombre)||"grupo";let s=base,
 const correoMal=(email,key)=>/[#$\[\]\/]/.test(key)?"Ese correo tiene caracteres que no se pueden usar.":email===N.DUENO?"Esa es su cuenta de administrador: ya ve todo.":"";
 // Un solo cuadro para el grupo y sus presentadores. Con "solo" muestra nada más que los presentadores
 function formGrupo(r,s,solo){const g=s?infos[r][s]:null,P=Object.entries(accesos).sort((a,b)=>a[1].email.localeCompare(b[1].email)),de=p=>(p.refl||{})[r]||{};
-  abrir(`<h2>${solo?"Presentadores del grupo":s?"Editar grupo":"Crear grupo"}</h2><p class="small">${esc(N.refl(r).titulo)}${solo?" · "+esc(g.nombre):""}</p><form>${solo?"":`<label class="campo" for="gn">Nombre del grupo</label><input type="text" id="gn" maxlength="40" required placeholder="Ej.: Profesores de básica" value="${esc(g?g.nombre:"")}"><p class="campo" style="font-weight:700;margin:18px 0 0">Quién lo presenta</p>`}
+  abrir(`<h2>${solo?"Presentadores del grupo":s?"Editar grupo":"Crear grupo"}</h2><p class="small">${esc(N.refl(r).titulo)}${solo?" · "+esc(g.nombre):""}</p><form>${solo?"":`<label class="campo" for="gn">Nombre del grupo</label><input type="text" id="gn" list="gnl" autocomplete="off" maxlength="40" required placeholder="Ej.: Profesores de básica" value="${esc(g?g.nombre:"")}"><datalist id="gnl">${[...new Set(R.flatMap(x=>lista(x.id).map(([,y])=>y.nombre)))].map(x=>`<option value="${esc(x)}">`).join("")}</datalist><p class="campo" style="font-weight:700;margin:18px 0 0">Quién lo presenta</p>`}
     ${P.map(([k,p])=>{const t=de(p).todas===true;return `<label class="ck"><input type="checkbox" class="gp" value="${esc(k)}" ${t||(s&&(de(p).salas||{})[s])?"checked":""} ${t?"disabled":""}> <span>${esc(p.email)}${t?'<span class="small"> · ve todos los grupos</span>':""}</span></label>`}).join("")}
     <label class="campo" for="ge">${P.length?"Agregar otro correo (opcional)":"Correo de Google del presentador (opcional)"}</label><input type="email" id="ge" placeholder="correo@gmail.com" autocomplete="off"><p class="err" id="gm" role="alert"></p>
     <div class="pie"><button type="button" class="ghost" data-x>Cancelar</button><button>${s?"Guardar":"Crear grupo"}</button></div>${s&&!solo?'<button type="button" class="rojo chico" id="gd" style="width:100%;margin-top:10px">Eliminar grupo</button><p class="small" style="margin-top:8px">Al eliminarlo, su link y su QR dejan de funcionar.</p>':""}</form>`);
@@ -293,29 +293,32 @@ function pintarPersonas(){
 function formPersona(k){const p=k?accesos[k]:null,A=(p||{}).refl||{},nombres=[...new Set(R.flatMap(r=>lista(r.id).map(([,g])=>g.nombre)))].sort((a,b)=>a.localeCompare(b));
   const orden=sec=>{const L=R.filter(r=>seccionDe(r)===sec);return sec==="creencias"?L.sort((a,b)=>String(a.titulo).localeCompare(String(b.titulo),"es",{numeric:true})):L};
   const fila=r=>{const a=A[r.id]||{},G=lista(r.id),ya=a.todas===true||G.some(([s])=>(a.salas||{})[s]);
-    return `<div class="fr" data-r="${r.id}"${ya?" data-ya":""}><label class="ck"><input type="checkbox" class="esta" ${ya?"checked":""}> <span>${esc(r.titulo)}</span></label><div class="sub" ${ya?"":"hidden"}>${G.map(([s,g])=>`<label class="ck"><input type="checkbox" class="uno" value="${s}" ${(a.salas||{})[s]?"checked":""}> <span>${esc(g.nombre)}</span></label>`).join("")}<label class="ck"><input type="checkbox" class="todas" ${a.todas?"checked":""}> <span>Todos los grupos</span></label><label class="ck crea" hidden><input type="checkbox" class="nuevo"> <span></span></label></div></div>`};
+    return `<div class="fr" data-r="${r.id}"${ya?" data-ya":""}><label class="ck"><input type="checkbox" class="esta" ${ya?"checked":""}> <span>${esc(r.titulo)}</span></label><div class="sub" ${ya?"":"hidden"}>${G.map(([s,g])=>`<label class="ck"><input type="checkbox" class="uno" value="${s}" data-n="${esc(g.nombre)}" ${(a.salas||{})[s]?"checked":""}> <span>${esc(g.nombre)}</span></label>`).join("")}<label class="ck"><input type="checkbox" class="todas" ${a.todas?"checked":""}> <span>Todos los grupos</span></label><div class="crea" hidden></div></div></div>`};
   abrir(`<h2>${p?"Editar presentador":"Agregar presentador"}</h2><form><label class="campo" for="pe" style="margin-top:0">Correo de Google</label><input type="email" id="pe" required placeholder="correo@gmail.com" value="${esc(p?p.email:"")}" ${p?"disabled":""}>
-  <label class="campo" for="pg">Grupo</label><input type="text" id="pg" list="pgl" maxlength="40" autocomplete="off" placeholder="Ej.: Profesores de básica"><datalist id="pgl">${nombres.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><p class="small" style="margin-top:6px">Se usa en las reflexiones que marque. Donde ese grupo no exista, se crea solo.</p>
+  <label class="campo" for="pg">Grupo (opcional)</label><input type="text" id="pg" list="pgl" maxlength="40" autocomplete="off" placeholder="Ej.: Profesores de básica"><datalist id="pgl">${nombres.map(n=>`<option value="${esc(n)}">`).join("")}</datalist><p class="small" style="margin-top:6px">Si lo deja vacío, se propone el grupo que esta persona ya tiene en otra reflexión. Donde no exista, se crea.</p>
   <label class="campo" for="pb">Qué va a presentar</label><input type="search" id="pb" autocomplete="off" placeholder="Buscar reflexión">
   ${Object.keys(window.SECCIONES).map(sec=>{const L=orden(sec);return L.length?`<section><div class="sec"><h3>${window.SECCIONES[sec]}</h3><button type="button" class="ghost chico" data-m>Marcar todas</button></div>${L.map(fila).join("")}</section>`:""}).join("")}
   <div class="fijo"><p class="small" id="pn"></p><p class="err" id="pm" role="alert" style="margin:0"></p><div class="pie" style="margin-top:8px"><button type="button" class="ghost" data-x>Cancelar</button><button>Guardar</button></div></div>${p?'<button type="button" class="rojo chico" id="pd" style="width:100%;margin-top:34px">Quitar presentador</button>':""}</form>`);
   const F=[...dlg.querySelectorAll(".fr")],q=(f,c)=>f.querySelector(c),igual=(a,b)=>sinTilde(a).trim()===sinTilde(b).trim();
-  // Al marcar una reflexión elige sola el grupo escrito arriba, el único que haya, o propone crearlo
-  const elegir=f=>{if("ya" in f.dataset||f.dataset.mano)return;const n=$("pg").value.trim(),G=lista(f.dataset.r),si=q(f,".esta").checked,m=n?G.filter(([,g])=>igual(g.nombre,n)):G.length===1?G:[];
-    f.querySelectorAll(".uno").forEach(c=>c.checked=si&&m.length>0&&c.value===m[0][0]);const c=q(f,".crea");c.hidden=!(si&&n&&!m.length);q(f,".nuevo").checked=!c.hidden;c.querySelector("span").textContent=`Crear el grupo «${n}»`};
+  // Nombres de los grupos que esta persona ya tiene en otras reflexiones, primero el más usado
+  const suyos=f=>{const C={};F.forEach(x=>{if(x===f||!q(x,".esta").checked)return;x.querySelectorAll(".uno:checked,.nuevo:checked").forEach(c=>{const n=c.dataset.n,k=sinTilde(n).trim();(C[k]=C[k]||{n,t:0}).t++})});return Object.values(C).sort((a,b)=>b.t-a.t).map(x=>x.n)};
+  // Al marcar una reflexión usa el grupo escrito arriba o el que la persona ya tiene en otra. Si ahí no existe, propone crearlo
+  const elegir=f=>{if("ya" in f.dataset||f.dataset.mano)return;const n=$("pg").value.trim(),G=lista(f.dataset.r),si=q(f,".esta").checked,N1=si?(n?[n]:suyos(f)):[],tiene=x=>G.find(([,g])=>igual(g.nombre,x)),m=N1.length?tiene(N1[0]):si&&G.length===1?G[0]:null;
+    f.querySelectorAll(".uno").forEach(c=>c.checked=!!m&&c.value===m[0]);const nuevos=N1.filter(x=>!tiene(x)).slice(0,3);
+    q(f,".crea").innerHTML=nuevos.map(x=>`<label class="ck"><input type="checkbox" class="nuevo" data-n="${esc(x)}" ${x===N1[0]?"checked":""}> <span>Crear el grupo «${esc(x)}»</span></label>`).join("");q(f,".crea").hidden=!nuevos.length};
   const contar=()=>{const n=F.filter(f=>q(f,".esta").checked).length;$("pn").textContent=n===1?"1 reflexión marcada":n+" reflexiones marcadas";$("pm").textContent="";
     dlg.querySelectorAll("section").forEach(x=>{const V=[...x.querySelectorAll(".fr:not([hidden])")];x.hidden=!V.length;q(x,"[data-m]").textContent=V.length&&V.every(f=>q(f,".esta").checked)?"Desmarcar todas":"Marcar todas"})};
   const marcar=(f,si)=>{if(q(f,".esta").checked===si)return;q(f,".esta").checked=si;q(f,".sub").hidden=!si;if(!si)delete f.dataset.mano;elegir(f)};
   F.forEach(f=>f.onchange=e=>{if(e.target.className==="esta"){q(f,".sub").hidden=!e.target.checked;if(!e.target.checked)delete f.dataset.mano;elegir(f)}else f.dataset.mano=1;contar()});
-  $("pg").oninput=()=>{F.forEach(elegir);contar()};
+  $("pg").oninput=()=>{F.forEach(f=>{if(!("ya" in f.dataset)&&!f.dataset.mano)f.querySelectorAll(".uno,.nuevo").forEach(c=>c.checked=false)});F.forEach(elegir);contar()};
   $("pb").oninput=()=>{const Q=sinTilde($("pb").value).split(/\s+/).filter(Boolean);F.forEach(f=>f.hidden=!!Q.length&&hallar(N.refl(f.dataset.r),Q)===null);contar()};
   $("pg").onkeydown=$("pb").onkeydown=e=>{if(e.key==="Enter")e.preventDefault()};
   dlg.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{const V=[...b.closest("section").querySelectorAll(".fr:not([hidden])")],si=!V.every(f=>q(f,".esta").checked);V.forEach(f=>marcar(f,si));contar()});contar();
   dlg.querySelector("form").onsubmit=e=>{e.preventDefault();const decir=t=>{$("pm").textContent=t};
-    const email=p?p.email:$("pe").value.trim().toLowerCase(),key=p?k:N.clave(email),mal=correoMal(email,key),n=$("pg").value.trim(),u={},refl={};if(mal)return decir(mal);
+    const email=p?p.email:$("pe").value.trim().toLowerCase(),key=p?k:N.clave(email),mal=correoMal(email,key),u={},refl={};if(mal)return decir(mal);
     if(!p&&accesos[key])return decir("Ese correo ya está en la lista; use Editar.");
     let falta=null;F.forEach(f=>{if(!q(f,".esta").checked)return;const r=f.dataset.r,todas=q(f,".todas").checked,salas={};f.querySelectorAll(".uno:checked").forEach(c=>salas[c.value]=true);
-      if(n&&!q(f,".crea").hidden&&q(f,".nuevo").checked){const s=idLibre(r,n);salas[s]=true;u[N.info(r)+"/"+s]={nombre:n,creado:Date.now()}}
+      f.querySelectorAll(".nuevo:checked").forEach(c=>{const n=c.dataset.n,s=idLibre(r,n,salas);salas[s]=true;u[N.info(r)+"/"+s]={nombre:n,creado:Date.now()}});
       if(todas||Object.keys(salas).length)refl[r]={todas,salas};else falta=falta||f});
     if(falta){falta.hidden=false;falta.scrollIntoView({block:"center"});return decir(`Falta elegir el grupo en «${N.refl(falta.dataset.r).titulo}». También puede escribirlo arriba, en «Grupo».`)}
     if(!Object.keys(refl).length)return decir("Marque al menos una reflexión.");
