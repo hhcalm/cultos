@@ -131,6 +131,8 @@ Object.entries(JG).forEach(([k,g])=>V[k]=g.h);
 function pintar(nuevo){
   if(!R)return;document.body.dataset.tema=R.tema||"noche";document.title=R.titulo||"Reflexión interactiva";
   const p=P[paso]=P[paso]||P[0],s=st(),m=$("paso"),f=document.activeElement&&document.activeElement.dataset.i;
+  // Si el navegador guardó una versión anterior de esta página, la pide de nuevo una sola vez
+  if(!V[p.tipo])try{if(sessionStorage.pide!==p.tipo){sessionStorage.pide=p.tipo;return location.reload()}}catch(e){}
   m.innerHTML=(V[p.tipo]||V.texto)(p,s)+(vivo||VISTA?"":`<div class="pie">${paso?'<button class="ghost" data-a="atras">Volver</button>':""}${paso<P.length-1?`<button data-a="sigue">${paso?"Continuar":"Comenzar"}</button>`:""}</div>`);s.nuevo=-1;if(JG[p.tipo]&&JG[p.tipo].l)JG[p.tipo].l(p,s,m);
   if(f!==undefined&&!nuevo){const b=m.querySelector(`[data-i="${f}"]`);b&&b.focus()}
   if(nuevo){m.classList.remove("entra");void m.offsetWidth;m.classList.add("entra");scrollTo(0,0)}

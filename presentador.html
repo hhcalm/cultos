@@ -116,7 +116,7 @@ function draw(){
   if(lastStep!==paso){lastStep=paso;since=Date.now()}
   $("steps").innerHTML=STEPS.map((_,i)=>`<span class="${i<paso?"done":i===paso?"now":""}"></span>`).join("");
   $("stepNum").textContent=`Paso ${paso+1} de ${STEPS.length}`;$("nowTitle").textContent=s.t;$("say").innerHTML=s.say;
-  if(R.creada){if(!lastPrev){$("prev").src=lastPrev="r/?vista=1";fit()}verPrevia()}
+  if(R.creada){if(!lastPrev){$("prev").src=lastPrev="r/?vista=1&v=18";fit()}verPrevia()}
   else{const src=`${RID}/?vista=${paso}${verso?"&v="+verso:""}&t=${T0}`;if(lastPrev!==src){$("prev").src=lastPrev=src;fit()}}
   const V=verso&&VS[verso];$("vbar").classList.toggle("on",!!V);if(V)$("vbarTxt").textContent="En sus celulares: "+V.ref;
   $("guion").hidden=!s.puntos;if(s.puntos)drawPoints();
