@@ -78,8 +78,8 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=19"></script>
-<script src="nucleo.js?v=20"></script>
+<script src="bloques.js?v=20"></script>
+<script src="nucleo.js?v=18"></script>
 <script>
 (async()=>{
 const {$,esc}=N, Q=new URLSearchParams(location.search), RID=Q.get("r"), SALA=Q.get("sala")||"";let R=N.refl(RID);
@@ -133,8 +133,8 @@ addEventListener("message",e=>{if(e.source===$("prev").contentWindow&&e.data&&e.
 let vk="",vq=null,hay=null; // hay: respuestas del momento en pantalla
 // Dibujos que se forman entre todos: el botón aparece solo si faltan participantes
 function verMeta(){const m=STEPS[paso].meta;if(!m)return;const n=Object.keys(hay||{}).length,b=$("open");b.hidden=!hay||n>=m.n;b.textContent=abierto?m.ya:STEPS[paso].tipo==="luces"?m.falta:`${m.falta} (${n===m.n-1?"falta":"faltan"} ${m.n-n})`;b.classList.toggle("on",abierto);$("hint").textContent=b.hidden||abierto?"":"Complételo solo cuando ya nadie más vaya a entrar."}
-function verVotos(s){const k=s.vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):s.tipo==="luces"||s.tipo==="piedra"?["Luces encendidas"]:s.tipo==="tela"?["Hilos en la tela"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;hay=null;if(vq){vq();vq=null}if(!k)return;
-  const q=db.ref(`refl/${RID}/votos/${SALA}/${k}`),h=q.on("value",x=>{hay=x.val()||{};if(["luces","tela","piedra"].includes(s.tipo))verPrevia();verMeta();const c=op.map(()=>0);Object.values(x.val()||{}).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
+function verVotos(s){const k=s.vivo&&R.creada&&listo?s.k:"",op=s.tipo==="escala"?Array.from({length:11},(_,i)=>String(i)):["luces","piedra","cruzluz"].includes(s.tipo)?["Luces encendidas"]:s.tipo==="tela"?["Hilos en la tela"]:s.opciones||[];$("votos").hidden=!k;if(k===vk)return;vk=k;hay=null;if(vq){vq();vq=null}if(!k)return;
+  const q=db.ref(`refl/${RID}/votos/${SALA}/${k}`),h=q.on("value",x=>{hay=x.val()||{};if(["luces","tela","piedra","cruzluz"].includes(s.tipo))verPrevia();verMeta();const c=op.map(()=>0);Object.values(x.val()||{}).forEach(v=>{if(c[v]!==undefined)c[v]++});const t=c.reduce((a,b)=>a+b,0);
     $("votos").innerHTML=`<strong>Resultado en vivo</strong><p class="small">${t} ${t===1?"respuesta":"respuestas"}${s.tipo==="escala"&&t?" · promedio "+(c.reduce((a,b,i)=>a+b*i,0)/t).toFixed(1).replace(".",","):""}</p>${op.map((o,i)=>`<div class="vr"><i style="width:${t?Math.round(c[i]/t*100):0}%"></i><span>${esc(o)}</span><span>${c[i]}</span></div>`).join("")}`});vq=()=>q.off("value",h)}
 function drawSalas(){
   const n=(names[SALA]||{}).nombre;$("ptitle").textContent=R.titulo+(n?" · "+n:"");

@@ -13,6 +13,7 @@ const DE={
   votacion:(p,s)=>ya(s)&&{t:p.titulo,r:[op(p,s.sel[0])]},
   nube:(p,s)=>ya(s)&&{t:p.titulo,r:[op(p,s.sel[0])]},
   escala:(p,s)=>ya(s)&&{t:p.titulo,r:[s.sel[0]+" de 10"]},
+  cruzluz:(p,s)=>ya(s)&&{t:p.titulo,r:["Encendí mi luz"],n:p.cierre},
   luces:(p,s)=>ya(s)&&{t:p.titulo,r:["Encendí mi luz"],n:p.cierre},
   linterna:(p,s)=>ya(s)&&{t:p.votar&&s.voto!==undefined?p.votar:p.titulo,r:s.voto!==undefined?[op(p,s.voto)]:s.sel.map(i=>op(p,i))},
   promesa:(p,s)=>ya(s)&&{t:p.titulo,verso:op(p,s.sel[0])},

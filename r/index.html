@@ -84,11 +84,11 @@ textarea{width:100%;min-height:170px;font:18px/1.5 "Nunito Sans",sans-serif;padd
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=2"></script>
-<script src="../bloques.js?v=19"></script>
-<script src="../nucleo.js?v=20"></script>
+<script src="../bloques.js?v=20"></script>
+<script src="../nucleo.js?v=18"></script>
 <script src="juegos.js?v=9"></script>
-<script src="finales.js?v=1"></script>
-<script src="recuerdo.js?v=2"></script>
+<script src="finales.js?v=2"></script>
+<script src="recuerdo.js?v=3"></script>
 <script>
 {
 const {$,esc}=N,Q=new URLSearchParams(location.search),ID=Q.get("id"),SALA=Q.get("sala")||"",VISTA=Q.has("vista");
@@ -143,7 +143,7 @@ function pintar(nuevo){
 }
 function ir(n){n=Math.max(0,Math.min(P.length-1,n));const c=n!==paso;paso=n;
   if(off){off();off=null}votos={};
-  if(db&&SALA&&DB(P[paso])){const q=db.ref(`refl/${ID}/votos/${SALA}/${P[paso].k}`),h=q.on("value",x=>{votos=x.val()||{};if(mio()!==undefined||["luces","tela","piedra"].includes(P[paso].tipo))pintar()});off=()=>q.off("value",h)}
+  if(db&&SALA&&DB(P[paso])){const q=db.ref(`refl/${ID}/votos/${SALA}/${P[paso].k}`),h=q.on("value",x=>{votos=x.val()||{};if(mio()!==undefined||["luces","tela","piedra","cruzluz"].includes(P[paso].tipo))pintar()});off=()=>q.off("value",h)}
   pintar(c)}
 $("paso").onclick=e=>{const b=e.target.closest("button");if(!b)return;const p=P[paso],s=st(),a=b.dataset.a;
   if(b.dataset.i!==undefined){const i=+b.dataset.i,k=s.sel.indexOf(i);if(s.cae)return;if(JG[p.tipo]&&JG[p.tipo].t)return JG[p.tipo].t(p,s,i,b);
