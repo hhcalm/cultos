@@ -85,10 +85,10 @@ textarea{width:100%;min-height:170px;font:18px/1.5 "Nunito Sans",sans-serif;padd
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=2"></script>
 <script src="../bloques.js?v=18"></script>
-<script src="../nucleo.js?v=17"></script>
+<script src="../nucleo.js?v=18"></script>
 <script src="juegos.js?v=8"></script>
 <script src="finales.js?v=1"></script>
-<script src="recuerdo.js?v=1"></script>
+<script src="recuerdo.js?v=2"></script>
 <script>
 {
 const {$,esc}=N,Q=new URLSearchParams(location.search),ID=Q.get("id"),SALA=Q.get("sala")||"",VISTA=Q.has("vista");
@@ -111,7 +111,7 @@ const arbol=s=>{const n=s.sel.length,f=Math.min(1,n/8);return `<div class="escen
 const barca=s=>`<div class="escena"><svg viewBox="0 0 360 190" class="${s.cae?"cae":""}" role="img" aria-label="Barca con ${s.sel.length} piedras"><rect width="360" height="190" fill="#0e2442"/><circle cx="296" cy="42" r="15" fill="#f4f1e6"/><rect y="120" width="360" height="70" fill="#12355b"/><g class="barca" style="transform:translateY(${s.cae||s.suelto?0:Math.min(s.sel.length,8)*3}px)"><path d="M110 100h140l-20 26h-100z" fill="#6b4a2e"/><path d="M180 100V40" stroke="#4a321d" stroke-width="3"/><path d="M180 98V48l30 46z" fill="#d9d2c3"/>${s.suelto?"":s.sel.map((_,k)=>`<ellipse class="piedra" cx="${132+(k%4)*26}" cy="${92-Math.floor(k/4)*12}" rx="11" ry="8" fill="${["#7d8794","#9aa3ad","#6a737e"][k%3]}"/>`).join("")}</g><path d="M0 122q30-6 60 0t60 0 60 0 60 0 60 0 60 0" fill="none" stroke="#2c5a88" stroke-width="2"/></svg></div>`;
 
 const V={
-  inicio:()=>`<img class="foto portada" src="${N.imagen(R.portada,"../")}" alt=""><h1>${esc(R.titulo||"Sin título")}</h1>${R.cita?`<p class="ref">${esc(R.cita)}</p>`:""}<p class="small">${vivo||VISTA?"En un momento comenzamos.":""}</p>`,
+  inicio:()=>`<img class="foto portada" src="${N.cubierta(R.portada,"../")}" alt=""><h1>${esc(R.titulo||"Sin título")}</h1>${R.cita?`<p class="ref">${esc(R.cita)}</p>`:""}<p class="small">${vivo||VISTA?"En un momento comenzamos.":""}</p>`,
   texto:p=>`${N.tieneImagen(p.imagen)?`<img class="foto" src="${N.imagen(p.imagen,"../")}" alt="">`:""}${cab(p)}`,
   versiculo:p=>{const t=p.texto||"",h=p.resaltar||"",k=h?t.indexOf(h):-1;return `<p class="ref" style="margin-top:4vh">${esc(p.ref)}</p><p class="verso${t.length>280?" largo":""}">${k<0?esc(t):esc(t.slice(0,k))+"<mark>"+esc(h)+"</mark>"+esc(t.slice(k+h.length))}</p>${p.version?`<p class="small">${esc(p.version)}</p>`:""}`},
   pregunta:p=>`<p class="grande">${esc(p.titulo)}</p>${p.texto?`<p>${esc(p.texto)}</p>`:""}`,

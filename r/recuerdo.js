@@ -30,7 +30,7 @@ async function armar(R,L,nombre,nota){await libreria();
   const D=new window.jspdf.jsPDF({unit:"mm",format:"a4"}),M=20,W=170,F=297-18;let y=0;
   const fondo=()=>{D.setFillColor(253,249,240);D.rect(0,0,210,297,"F")},cabe=h=>{if(y+h>F){D.addPage();fondo();y=20}};
   const txt=(t,o)=>{D.setFont(o.f||"helvetica",o.e||"normal");D.setFontSize(o.s);D.setTextColor(...(o.c||[51,38,26]));const h=o.s*.3528*1.38;const Q=D.splitTextToSize(limpio(t),W-(o.x||0));if(Q.length<6)cabe(h*Q.length);Q.forEach(q=>{cabe(h);D.text(q,M+(o.x||0),y+o.s*.3);y+=h})};
-  fondo();const p=await foto(N.imagen(R.portada,"../"),1100,.5);
+  fondo();const p=await foto(N.cubierta(R.portada,"../"),1100,.5);
   if(p){const h=210*p.r;D.addImage(p.d,"JPEG",0,0,210,h);D.setFillColor(200,130,50);D.rect(0,h,210,1.4,"F");y=h+12}else y=22;
   txt(R.titulo,{f:"times",e:"bold",s:25});if(R.cita)txt(R.cita,{e:"bold",s:12,c:[168,92,24]});
   txt((limpio(nombre)?limpio(nombre)+" · ":"")+new Date().toLocaleDateString("es-CL",{day:"numeric",month:"long",year:"numeric"}),{s:11,c:[120,100,80]});y+=6;
