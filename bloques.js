@@ -40,7 +40,7 @@ window.BLOQUES = {
     campos:[T(),X(),O("Palabras para elegir, una por línea")],ej:{titulo:"¿Qué palabra le deja este año?",opciones:["Gratitud","Aprendizaje","Paciencia","Fe","Amistad","Esfuerzo"]}},
   escala:{c:U,vivo:1,n:"Termómetro",d:"Marcan de 0 a 10 y todos ven el promedio del grupo.",guia:"Que cada uno marque su número. Comente el promedio sin juzgar.",
     campos:[T("Pregunta"),X(),["antes","Qué significa el 0","linea",""],["despues","Qué significa el 10","linea",""]],ej:{titulo:"¿Cuánta paz tiene hoy?",antes:"Nada",despues:"Muchísima"}},
-  luces:{c:U,vivo:1,n:"Encender luces",d:"Cada persona enciende una luz y el cielo se ilumina entre todos.",guia:"Invítelos a encender su luz. Espere a que el cielo se llene.",
+  luces:{c:U,vivo:1,meta:{n:40,falta:"Encender las luces que faltan",ya:"Todas ENCENDIDAS ✓"},n:"Encender luces",d:"Cada persona enciende una luz y el cielo se ilumina entre todos.",guia:"Invítelos a encender su luz. Espere a que el cielo se llene. Si son pocos, toque «Encender las luces que faltan».",
     campos:[T(),X(),["boton","Texto del botón","linea",""],C("Mensaje cuando ya encendió su luz")],ej:{titulo:"Ustedes son la luz",texto:"Una luz sola alumbra poco. Encienda la suya.",boton:"Encender mi luz",cierre:"Mire el cielo: así se ve cuando brillamos juntos."}},
   // meta: con cuántos participantes se completa el dibujo; si faltan, el presentador lo puede completar
   tela:{c:U,vivo:1,meta:{n:12,falta:"Completar la tela",ya:"Tela COMPLETA ✓"},n:"Tejer una tela",d:"Cada persona agrega un hilo y entre todos aparece una corona de doce estrellas.",guia:"Invítelos a agregar su hilo. Con 12 hilos aparece la corona de doce estrellas (Apocalipsis 12:1). Si son menos, toque «Completar la tela».",
