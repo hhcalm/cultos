@@ -56,7 +56,8 @@ button.ghost{background:transparent;color:var(--ink);border-color:var(--linea)}
 .puzle{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;aspect-ratio:9/5;border-radius:14px;overflow:hidden}.puzle button{min-height:0;padding:0;border:0;border-radius:0;background-color:var(--deep);background-image:var(--img);background-size:300% 300%;opacity:1}.puzle button[aria-pressed=true]{outline:4px solid var(--ac);outline-offset:-4px}.puzle.ok{gap:0}
 .oscuro{position:relative;height:400px;border-radius:22px;overflow:hidden;background:#33486b;touch-action:none;margin-bottom:12px;--x:50%;--y:42%}.oscuro span{position:absolute;transform:translate(-50%,-50%);font:600 22px/1.2 Lora,Georgia,serif;color:#fff;text-align:center;max-width:46%}.oscuro i{position:absolute;inset:0;background:radial-gradient(circle 84px at var(--x) var(--y),transparent 30%,#04070f 100%);transition:opacity 1s}.oscuro .si{z-index:2;color:#ffd98a}.oscuro.ok i{opacity:0}
 .galeria{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.galeria button{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;padding:0;min-height:0;overflow:hidden;background:var(--deep);color:var(--ink);border-color:var(--linea);text-align:left;font-size:16px}.galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 0;display:block}.galeria span{display:block;padding:10px 12px;line-height:1.25}.galeria .visto{border-color:var(--ac)}
-.simb .foto{max-height:56vh;object-fit:contain;background:var(--deep);margin-bottom:16px}.simb small{display:block;color:var(--ac);font-weight:700;font-size:15px}.sig{font-size:21px;line-height:1.4}.cita-b{font-weight:700;background:var(--deep);border-radius:14px;padding:12px 16px}
+.simb .foto{max-height:56vh;object-fit:contain;background:var(--deep);margin-bottom:16px}.simb small{display:block;color:var(--ac);font-weight:700;font-size:15px}.solo .foto{max-height:none;margin-bottom:18px}.tapa{display:block;width:100%;padding:0;min-height:0;overflow:hidden;border:2px solid var(--ac);border-radius:22px;background:var(--ac)}.tapa img{display:block;width:100%;height:auto}.tapa span{display:block;padding:15px 16px}
+.sig{font-size:21px;line-height:1.4}.cita-b{font-weight:700;background:var(--deep);border-radius:14px;padding:12px 16px}
 .nombres{position:sticky;top:0;z-index:3;background:var(--bg);padding:8px 0;margin:0 0 6px}.mapa{position:relative;border-radius:18px;overflow:hidden;cursor:pointer;touch-action:manipulation}.mapa img{display:block;width:100%;height:auto}
 .punto{position:absolute;width:44px;height:44px;min-height:0;padding:0;transform:translate(-50%,-50%);border-radius:50%;background:#0008;border:3px solid #fff;box-shadow:0 0 0 3px #0006;animation:pun 2s ease-in-out infinite}.punto::after{content:"?";color:#fff;font-size:20px}@keyframes pun{50%{box-shadow:0 0 0 9px #0003}}
 .marca{width:max-content;max-width:46%;position:absolute;transform:translate(-50%,-50%);background:var(--ac);color:var(--tac);font-weight:700;font-size:16px;line-height:1.2;padding:6px 12px;border-radius:10px;max-width:60%;text-align:center;box-shadow:0 2px 8px #0008;animation:in .4s}.mapa:has(>:nth-child(7)) .marca{font-size:14px;padding:5px 9px}.marca.der{transform:translate(-78%,-50%)}.marca.izq{transform:translate(-22%,-50%)}.avisa{min-height:52px;margin:12px 0;font-size:17px;color:var(--ink)}.avisa b,.hojas b{color:var(--ac)}
@@ -83,9 +84,9 @@ textarea{width:100%;min-height:170px;font:18px/1.5 "Nunito Sans",sans-serif;padd
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="../firebase-config.js?v=2"></script>
-<script src="../bloques.js?v=17"></script>
+<script src="../bloques.js?v=18"></script>
 <script src="../nucleo.js?v=16"></script>
-<script src="juegos.js?v=7"></script>
+<script src="juegos.js?v=8"></script>
 <script src="finales.js?v=1"></script>
 <script src="recuerdo.js?v=1"></script>
 <script>

@@ -192,7 +192,10 @@ window.TEMAS = {noche:"Azul noche",campo:"Verde campo",amanecer:"Amanecer",claro
 window.SECCIONES = {refl:"Reflexiones",creencias:"28 creencias"};
 window.seccionDe = r => r.seccion==="creencias"?"creencias":"refl";
 // Pasos completos de una reflexión creada: el primero siempre es la portada
-window.pasosDe = r => [{tipo:"inicio",titulo:"Inicio"},...(r.pasos||[])];
+// Con un solo símbolo la página pregunta por él. Solo cambia los textos de fábrica; los que escribió el administrador se respetan
+window.unSimbolo = p => {const q=p.tipo==="simbolos"&&(p.cuadros||[]).length===1&&p.cuadros[0],F=window.BLOQUES.simbolos.ej;if(!q||!q.a)return p;
+  return {...p,titulo:!p.titulo||p.titulo===F.titulo?`¿Qué significa «${q.a}» en la Biblia?`:p.titulo,texto:!p.texto||p.texto===F.texto?"Piense su respuesta y toque la imagen para descubrirlo.":p.texto}};
+window.pasosDe = r => [{tipo:"inicio",titulo:"Inicio"},...(r.pasos||[]).map(window.unSimbolo)];
 window.nombrePaso = p => p.titulo||p.ref||(window.BLOQUES[p.tipo]||{}).n||"Paso";
 // Nombres de las 28 creencias fundamentales según la Iglesia Adventista (institucional.adventistas.org/es)
 // y las palabras con que se reconocen en un título distinto
