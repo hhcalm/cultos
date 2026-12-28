@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Crear reflexión</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Nunito+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="estilo.css?v=5">
+<link rel="stylesheet" href="estilo.css?v=6">
 <style>
 .wrap{max-width:1080px;margin:0 auto;padding:14px 16px 90px}
 .barra{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -58,7 +58,7 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
 <script src="bloques.js?v=18"></script>
-<script src="nucleo.js?v=16"></script>
+<script src="nucleo.js?v=17"></script>
 <script>
 {
 const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
@@ -103,7 +103,7 @@ function campo(p,[c,l,t,ej],i){const d=`id="c-${c}" data-c="${c}"`,L=`<label cla
   if(t==="linea")return `${L}<input type="text" ${d} maxlength="160" placeholder="${esc(ej)}" value="${esc(p[c])}">`;
   if(t==="parrafo")return `${L}<textarea ${d} maxlength="2500" placeholder="${esc(ej)}">${esc(p[c])}</textarea>`;
   if(t==="lista")return `${L}<textarea ${d} data-lista rows="5" placeholder="${esc(ej)}">${esc((p[c]||[]).join("\n"))}</textarea><p class="small">Hasta 12, de pocas palabras.</p>`;
-  if(t==="foto")return `<p style="font-weight:700;margin:16px 0 8px">${l}</p>${p[c]?`<img class="mini" src="${esc(N.imagen(p[c]))}" alt="">`:""}<div class="fila"><button type="button" class="ghost chico" data-a="foto" data-c="${c}">${p[c]?"Subir otra foto":"Subir una foto"}</button><button type="button" class="ghost chico" data-a="lamina" data-c="${c}">Láminas de profecía</button>${p[c]?`<button type="button" class="rojo chico" data-a="sinfoto" data-c="${c}">Quitar foto</button>`:""}</div>`;
+  if(t==="foto")return `<p style="font-weight:700;margin:16px 0 8px">${l}</p>${p[c]?`<img class="mini" src="${esc(N.imagen(p[c]))}" alt="">`:""}<div class="fila"><button type="button" class="ghost chico" data-a="foto" data-c="${c}">${p[c]?"Subir otra foto":"Subir una foto"}</button><button type="button" class="ghost chico" data-a="lamina" data-c="${c}">Láminas y sus imágenes</button>${p[c]?`<button type="button" class="rojo chico" data-a="sinfoto" data-c="${c}">Quitar foto</button>`:""}</div>`;
   if(t==="cuadros")return `<p style="font-weight:700;margin:16px 0 8px">${l}</p>${(p[c]||[]).map((q,j)=>`<div class="par simb-e"><button type="button" class="mini-b" data-a="imgcuadro" data-j="${j}" aria-label="Cambiar la imagen de ${esc(q.a)}"><img src="${esc(N.imagen(q.img))}" alt=""></button><button type="button" class="rojo chico" data-a="sincuadro" data-j="${j}">Quitar</button><input type="text" data-cuadro="${j}" data-k="a" maxlength="60" aria-label="Símbolo" placeholder="Símbolo" value="${esc(q.a)}"><textarea data-cuadro="${j}" data-k="b" maxlength="300" aria-label="Significado" placeholder="Qué significa">${esc(q.b)}</textarea><input type="text" data-cuadro="${j}" data-k="r" maxlength="120" aria-label="Texto bíblico que lo explica" placeholder="Dónde lo explica la Biblia. Ej.: Daniel 7:17" value="${esc(q.r)}"></div>`).join("")}<div class="fila"><button type="button" class="chico" data-a="cuadro" ${(p[c]||[]).length>=12?"disabled":""}>+ Agregar símbolo</button><button type="button" class="ghost chico" data-a="cuadrofoto" ${(p[c]||[]).length>=12?"disabled":""}>+ Con mi foto</button></div>`;
   if(t==="puntos")return `<p style="font-weight:700;margin:16px 0 4px">${l}</p><p class="small" style="margin-bottom:10px">Arrastre cada número hasta su lugar en la imagen.</p><div class="mapa-e" id="mapa"><img src="${esc(N.imagen(N.tieneImagen(p.imagen)?p.imagen:"lamina:estatua"))}" alt="" draggable="false">${(p[c]||[]).map((q,j)=>`<span class="pin" data-pin="${j}" style="left:${+q.x}%;top:${+q.y}%">${j+1}</span>`).join("")}</div>
     ${(p[c]||[]).map((q,j)=>`<div class="par"><input type="text" data-punto="${j}" data-k="a" maxlength="60" aria-label="Nombre de la parte ${j+1}" placeholder="${j+1}. Nombre" value="${esc(q.a)}"><button type="button" class="rojo chico" data-a="sinpunto" data-j="${j}">Quitar</button><textarea data-punto="${j}" data-k="b" maxlength="300" aria-label="Explicación de la parte ${j+1}" placeholder="Explicación que aparece al acertar (opcional)">${esc(q.b)}</textarea></div>`).join("")}<button type="button" class="ghost chico" data-a="punto" ${(p[c]||[]).length>=10?"disabled":""}>+ Agregar una parte</button>`;
