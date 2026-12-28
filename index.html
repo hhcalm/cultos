@@ -100,8 +100,8 @@ dialog.hoja{margin:auto auto 0;width:100%;max-width:100%;border-radius:22px 22px
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=18"></script>
-<script src="nucleo.js?v=18"></script>
+<script src="bloques.js?v=19"></script>
+<script src="nucleo.js?v=20"></script>
 <script>
 {
 const {$,esc}=N, R=window.REFLEXIONES, dlg=$("dlg");
@@ -292,7 +292,7 @@ async function formSimbolos(){const L=R.filter(sinSimbolos).sort((a,b)=>String(a
 // Abre una propuesta funcionando, encima de la lista. No guarda nada
 let enPrueba=null;
 function probar(r,p,fin){const d=$("prueba");enPrueba={...r,pasos:[p],sinRecuerdo:true};
-  d.innerHTML=`<p class="small">Vista previa de «${esc(r.titulo)}». Puede tocarla; todavía no se agrega.</p><iframe title="Vista previa" src="r/?vista=1&amp;v=20"></iframe><div class="pie"><button type="button" class="ghost" id="pNo">No la quiero</button><button type="button" id="pSi">La quiero</button></div><button type="button" class="enlace" id="pV">Volver a la lista sin decidir</button>`;
+  d.innerHTML=`<p class="small">Vista previa de «${esc(r.titulo)}». Puede tocarla; todavía no se agrega.</p><iframe title="Vista previa" src="r/?vista=1&amp;v=22"></iframe><div class="pie"><button type="button" class="ghost" id="pNo">No la quiero</button><button type="button" id="pSi">La quiero</button></div><button type="button" class="enlace" id="pV">Volver a la lista sin decidir</button>`;
   $("pSi").onclick=()=>{fin(true);d.close()};$("pNo").onclick=()=>{fin(false);d.close()};$("pV").onclick=()=>d.close();d.onclose=()=>{enPrueba=null;d.innerHTML=""};d.showModal()}
 addEventListener("message",e=>{const f=$("prueba").querySelector("iframe");if(f&&enPrueba&&e.origin===location.origin&&e.source===f.contentWindow&&e.data&&e.data.vistaLista)f.contentWindow.postMessage({refl:JSON.parse(JSON.stringify(enPrueba)),paso:1},location.origin)});
 const pendiente=r=>{const i=window.CREENCIAS.findIndex(c=>c[0]===r.titulo);return i<0||(!/^data:/.test(r.portada||"")&&r.portada!=="fondo:"+N.PORTADAS[i])};

@@ -48,7 +48,7 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
       <section id="datos"></section>
       <section style="margin-top:34px"><h2>Pasos</h2><p class="small" style="margin-top:4px">La reflexión parte con la portada y sigue en este orden. Toque un paso para editarlo.</p><div id="pasos"></div><button class="ghost" id="mas" style="width:100%;margin-top:14px">+ Agregar un paso interactivo</button></section>
     </div>
-    <aside class="previa" id="previa"><div class="phone"><iframe id="f" title="Vista previa del celular" src="r/?vista=1&amp;v=20"></iframe></div><p class="small" style="text-align:center;margin-top:8px">Vista previa: puede tocarla para probar.</p><div class="fila centro"><button class="ghost chico" id="abrir" hidden>Abrir el mensaje</button><button class="chico cerrar">Volver a editar</button></div></aside></div>
+    <aside class="previa" id="previa"><div class="phone"><iframe id="f" title="Vista previa del celular" src="r/?vista=1&amp;v=22"></iframe></div><p class="small" style="text-align:center;margin-top:8px">Vista previa: puede tocarla para probar.</p><div class="fila centro"><button class="ghost chico" id="abrir" hidden>Abrir el mensaje</button><button class="chico cerrar">Volver a editar</button></div></aside></div>
   </main>
 </div>
 <dialog id="dlg"></dialog>
@@ -57,8 +57,8 @@ dialog{border:0;border-radius:20px;background:var(--deep);color:var(--ink);paddi
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="firebase-config.js?v=2"></script>
 <script src="catalogo.js?v=2"></script>
-<script src="bloques.js?v=18"></script>
-<script src="nucleo.js?v=18"></script>
+<script src="bloques.js?v=19"></script>
+<script src="nucleo.js?v=20"></script>
 <script>
 {
 const {$,esc}=N,dlg=$("dlg"),B=window.BLOQUES;let id=new URLSearchParams(location.search).get("id"),R={titulo:"",cita:"",descripcion:"",tema:"noche",portada:"fondo:mar",pasos:[],seccion:new URLSearchParams(location.search).get("seccion")==="creencias"?"creencias":"refl"},notas={},sel=0,sucio=false,abierto=false;
